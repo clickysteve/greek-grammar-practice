@@ -97,10 +97,10 @@
     return '<div class="wrow ' + reg + '" style="--chip:' + color + '" data-gr="' + escapeHtml(w.gr) + '">' +
       '<div class="w-main">' +
         '<div class="w-gr">' + (w.art ? '<span class="art">' + escapeHtml(w.art) + '</span> ' : '') + escapeHtml(w.gr) +
-          (w.custom ? '<span class="custom-tag">custom</span>' : '') + '</div>' +
-        '<div class="w-en">' + escapeHtml(w.en) + ' · ' + escapeHtml(w.pos) + ' · ' + escapeHtml(w.register) + '</div>' +
+          (w.custom ? '<span class="custom-tag">yours</span>' : '') + '</div>' +
+        '<div class="w-en">' + escapeHtml(w.en) + '</div>' +
       '</div>' +
-      '<span class="w-meta">drawn ' + seenOf(w.gr) + '× · used ' + usedOf(w.gr) + '×</span>' +
+      (window.UI ? UI.say((w.art ? w.art + ' ' : '') + w.gr, true) : '') +
       '<span class="w-rate">' + btns + '</span>' +
       (w.custom ? '<button class="w-del" data-del="' + escapeHtml(w.gr) + '">delete</button>' : '') +
       '</div>';
@@ -117,8 +117,7 @@
       var r = ratingOf(w.gr);
       if (r === 5) mastered++; else if (r > 0) learning++; else unrated++;
     });
-    el.summary.textContent = 'Showing ' + shown.length + ' of ' + list.length + ' matches · pool: ' + ALL.length +
-      ' words (' + track.__custom.length + ' custom) · ' + mastered + ' mastered · ' + learning + ' learning · ' + unrated + ' unrated';
+    el.summary.textContent = list.length + (list.length === 1 ? ' word' : ' words') + (list.length > shown.length ? ', showing ' + shown.length : '') + '. ' + mastered + ' mastered, ' + learning + ' learning, ' + unrated + ' unrated in total.';
   }
 
   // Writes ONLY the page's own track store. SRS sync + verb-drill seeding happen
@@ -206,7 +205,7 @@
     save();
     ALL = buildAll();
     el.addGr.value = ''; el.addEn.value = ''; el.addNote.value = ''; el.addArt.value = '';
-    msg('Added ' + gr + ' ✓ — it is now in the prompt pool.');
+    msg('Added ' + gr + '. It is in your pool now.');
     state.q = gr; el.search.value = gr; state.limit = PAGE;
     render();
   });

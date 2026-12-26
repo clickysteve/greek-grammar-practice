@@ -2,54 +2,29 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Greek — Stats</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Your progress · Περίπτερο</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="suite.css">
-  <style>
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:Inter,system-ui,sans-serif; background:radial-gradient(circle at top,rgba(255,159,67,.08),transparent 28%),linear-gradient(180deg,#0f1114,#171a1f); color:var(--text); }
-    .wrap { max-width:760px; margin:0 auto; padding:24px; }
-    h1 { font-size:clamp(24px,4vw,34px); margin:0 0 16px; letter-spacing:-.03em; }
-    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:12px; margin-bottom:18px; }
-    .kpi { background:#12161b; border:1px solid var(--border); border-radius:16px; padding:16px; text-align:center; }
-    .kpi .n { font-size:30px; font-weight:800; }
-    .kpi .l { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-top:4px; }
-    .panel { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:18px; margin-bottom:16px; box-shadow:var(--shadow); }
-    .panel h2 { font-size:15px; margin:0 0 14px; }
-    .stack { display:flex; flex-direction:column; gap:12px; }
-    .barrow { }
-    .barrow-top { display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px; }
-    .barrow-top .v { color:var(--muted); }
-    .bar { height:10px; border-radius:999px; background:rgba(255,255,255,.06); overflow:hidden; display:flex; }
-    .seg { height:100%; }
-    .seg.m { background:#45c46a; } .seg.s { background:var(--warn); } .seg.r { background:rgba(255,255,255,.28); } .seg.w { background:var(--bad); }
-    /* per-lesson accuracy heatmap */
-    .hbar { display:flex; gap:2px; height:9px; margin-top:6px; }
-    .hcell { flex:1; height:100%; border-radius:2px; background:rgba(255,255,255,.06); }
-    .hcell.read { background:rgba(255,255,255,.20); }
-    .hcell.bad { background:var(--bad); }
-    .hcell.warn { background:var(--warn); }
-    .hcell.good { background:#45c46a; }
-    .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:10px; }
-    .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; vertical-align:middle; }
-  </style>
 </head>
-<body>
-  <div class="wrap">
-    <div class="nav"><a href="index.html">Home</a><a href="verbs.html">Verbs</a><a href="grammar.html">Grammar</a><a href="flashcards.html">Flashcards</a><a href="vocab.html">Writing</a><a href="words.html">Words</a><a href="builder.html">Builder</a><a href="micro.html">Micro</a><span class="here">Stats</span></div>
+<body data-page="stats">
+  <script src="greeksuite.stats.js"></script>
+  <script src="greeksuite.art.js"></script>
+  <script src="greeksuite.ui.js"></script>
+  <main class="wrap">
     <h1>Your progress</h1>
     <div class="kpis" id="kpis"></div>
+    <div class="panel"><h2>The last 18 weeks</h2><div class="cal" id="cal"></div><p class="muted" style="margin:14px 0 0" id="calNote"></p></div>
     <div class="panel"><h2>Mastery by area</h2><div class="stack" id="areas"></div>
-      <div class="legend"><span><span class="dot" style="background:#45c46a"></span>mastered</span><span><span class="dot" style="background:var(--warn)"></span>learning</span><span><span class="dot" style="background:rgba(255,255,255,.28)"></span>started</span></div>
+      <div class="legend"><span><span class="dot" style="background:var(--fill-good)"></span>mastered</span><span><span class="dot" style="background:var(--fill-warn)"></span>learning</span><span><span class="dot" style="background:var(--lip)"></span>started</span></div>
     </div>
-    <div class="panel"><h2>Grammar by level — accuracy</h2><div class="stack" id="levels"></div>
-      <div class="legend"><span><span class="dot" style="background:#45c46a"></span>good ≥80%</span><span><span class="dot" style="background:var(--warn)"></span>60–79%</span><span><span class="dot" style="background:var(--bad)"></span>&lt;60%</span><span><span class="dot" style="background:rgba(255,255,255,.20)"></span>read</span></div>
+    <div class="panel"><h2>Grammar by level</h2><div class="stack" id="levels"></div>
+      <div class="legend"><span><span class="dot" style="background:var(--fill-good)"></span>good ≥80%</span><span><span class="dot" style="background:var(--fill-warn)"></span>60–79%</span><span><span class="dot" style="background:var(--fill-bad)"></span>&lt;60%</span><span><span class="dot" style="background:var(--lip)"></span>read</span></div>
     </div>
-  </div>
+  </main>
 
   <script src="greeksuite.srs.js"></script>
   <script src="greekgrammar.data.js"></script>
-  <script src="greeksuite.stats.js"></script>
   <script>
   (function () {
     var S = window.GSStats;
@@ -58,6 +33,11 @@
     document.getElementById('kpis').innerHTML =
       kpi(st.days || 0, 'day streak') + kpi(st.best || 0, 'best streak') +
       kpi(S.totalDue(), 'due now') + kpi((g.mastered + v.mastered + o.mastered), 'mastered total');
+
+    var log = S.days(), c = '', now = new Date(), d0 = new Date(now); d0.setDate(now.getDate() - (now.getDay() + 6) % 7 - 17 * 7); var active = 0;
+    for (var i = 0; i < 126; i++) { var x = new Date(d0); x.setDate(d0.getDate() + i); var k = S.dayStr(x), a = log[k] || 0; if (a) active++; c += '<i class="' + (x > now && k !== S.todayStr() ? 'fut' : a > 39 ? 'a3' : a > 11 ? 'a2' : a ? 'a1' : '') + '" title="' + k + ': ' + a + ' answers"></i>'; }
+    document.getElementById('cal').innerHTML = c;
+    document.getElementById('calNote').textContent = active + (active === 1 ? ' day' : ' days') + ' of practice. Each column is a week, and a deeper colour means more answers.';
 
     function bar(label, segs, right) {
       var inner = segs.filter(function (s) { return s.n > 0; }).map(function (s) { return '<span class="seg ' + s.c + '" style="width:' + s.w + '%"></span>'; }).join('');
@@ -83,7 +63,7 @@
       else if (rec && rec.stage >= S.MASTER) { cls = 'good'; lab = 'mastered'; }
       else if (lessons[p.id]) { cls = 'read'; lab = 'read, not practised'; }
       else { cls = 'empty'; lab = 'not started'; }
-      return '<span class="hcell ' + cls + '" title="' + esc(p.title) + ' — ' + lab + '"></span>';
+      return '<span class="hcell ' + cls + '" title="' + esc(p.title) + ': ' + lab + '"></span>';
     }
     var levels = (window.GRAMMAR_LEVELS || []);
     var rows = levels.map(function (lv) {
@@ -92,7 +72,7 @@
       var ps = 0, pc = 0;
       pts.forEach(function (p) { var pr = practice[p.id]; if (pr) { ps += pr.seen; pc += pr.correct; } });
       var accLabel = ps ? Math.round(100 * pc / ps) + '% acc' : 'no practice yet';
-      return '<div class="barrow"><div class="barrow-top"><span>' + lv.label + '</span><span class="v">' + accLabel + '</span></div>' +
+      return '<div class="barrow"><div class="barrow-top"><span>' + lv.label.replace(' — ', ', ') + '</span><span class="v">' + accLabel + '</span></div>' +
         '<div class="hbar">' + pts.map(cell).join('') + '</div></div>';
     });
     document.getElementById('levels').innerHTML = rows.join('') || '<div style="color:var(--muted)">No data yet.</div>';

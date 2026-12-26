@@ -260,8 +260,8 @@ window.GVShared = (function () {
     var r = cfg.statsOf(w.gr);
     var rating = r.rating || 0;
     var h = '<div class="wd-head" style="--chip:' + color + '">' +
-      '<div class="wd-gr">' + (w.art ? '<span class="art">' + escapeHtml(w.art) + '</span> ' : '') + escapeHtml(w.gr) +
-        (w.custom ? ' <span class="wd-custom">custom</span>' : '') + '</div>' +
+      '<div class="wd-gr">' + (w.art ? '<span class="art">' + escapeHtml(w.art) + '</span> ' : '') + escapeHtml(w.gr) + ' ' + (window.UI ? UI.say((w.art ? w.art + ' ' : '') + w.gr) : '') +
+        (w.custom ? ' <span class="wd-custom">yours</span>' : '') + '</div>' +
       '<div class="wd-en">' + escapeHtml(w.en) + '</div>' +
       '<div class="wd-meta">' + escapeHtml(POS_LABEL[w.pos] || w.pos) + ' · ' + escapeHtml(w.register) +
         (cfg.themes[w.theme] ? ' · ' + escapeHtml(cfg.themes[w.theme].label) : '') + '</div>' +
@@ -271,9 +271,10 @@ window.GVShared = (function () {
     for (var ri = 0; ri <= 5; ri++) {
       rateBtns += '<button class="wd-rate lvl' + ri + (ri === rating ? ' active' : '') + '" data-gr="' + escapeHtml(w.gr) + '" data-r="' + ri + '">' + ri + '</button>';
     }
+    if (w.ex && w.ex.gr) h += '<p><b lang="el">' + escapeHtml(w.ex.gr) + '</b> ' + (window.UI ? UI.say(w.ex.gr, true) : '') + '<br><span class="muted">' + escapeHtml(w.ex.en || '') + '</span></p>';
     h += '<div class="wd-track">' +
       '<div class="wd-rate-row"><span class="wd-rate-label">Known:</span>' + rateBtns + '</div>' +
-      '<span class="wd-track-stats">0 = not at all · 5 = known (retired) · drawn ' + (r.seen || 0) + '× · used ' + (r.used || 0) + '× · keys 0–5 work</span>' +
+      '<span class="wd-track-stats">0 is not at all, 5 is known for good. Drawn ' + (r.seen || 0) + ' times, used ' + (r.used || 0) + '.</span>' +
       '</div>';
 
     if (w.note) h += '<p class="wd-note">' + escapeHtml(w.note) + '</p>';
@@ -282,7 +283,7 @@ window.GVShared = (function () {
       var v = findVerbAppEntry(w.gr);
       if (v) {
         var stats = verbPracticeStats(v);
-        h += '<div class="wd-section"><div class="wd-title">Principal parts (from the Verb Memoriser)</div><div class="wd-grid">' +
+        h += '<div class="wd-section"><div class="wd-title">Main forms</div><div class="wd-grid">' +
           [['Present', v.present], ['Simple past', v.past], ['Past continuous', v.pastCont], ['Future simple', v.future], ['Future continuous', v.futureCont]]
             .map(function (row) { return '<div class="wd-k">' + row[0] + '</div><div class="wd-v">' + escapeHtml(row[1] || '—') + '</div>'; }).join('') +
           '</div></div>';
@@ -301,7 +302,7 @@ window.GVShared = (function () {
             ? 'Verb practice: average <strong>' + stats.avg.toFixed(1) + '/5</strong> across ' + stats.count + ' rated cards. The higher of the two ratings decides how often it appears in prompts.'
             : 'Not yet rated in verb practice. Rating it here seeds its drill cards.') +
           '</p>' +
-          '<p class="wd-link"><a href="verbs.html">Drill this verb in the Verb Memoriser →</a></p>';
+          '<p class="wd-link"><a href="verbs.html">Drill your verbs</a></p>';
       } else {
         var t = verbPresentTable(w.gr);
         if (t) {

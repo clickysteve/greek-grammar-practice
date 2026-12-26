@@ -2,53 +2,32 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Greek — Sentence Builder</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Word order · Περίπτερο</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="suite.css">
-  <style>
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:Inter,system-ui,sans-serif; background:radial-gradient(circle at top,rgba(255,159,67,.08),transparent 28%),linear-gradient(180deg,#0f1114,#171a1f); color:var(--text); }
-    .wrap { max-width:640px; margin:0 auto; padding:24px; }
-    h1 { font-size:clamp(24px,4vw,34px); margin:0 0 8px; letter-spacing:-.03em; }
-    .sub { color:var(--muted); font-size:14px; margin-bottom:18px; }
-    button { border:1px solid var(--border); background:var(--panel2); color:var(--text); border-radius:10px; font-size:14px; padding:10px 14px; cursor:pointer; }
-    button:hover { border-color:var(--accent); }
-    .btn-primary { background:var(--accent); color:#1a1205; border-color:var(--accent); font-weight:700; }
-    .card { border:1px solid var(--border); border-radius:24px; background:#12161b; padding:22px; }
-    .prompt-en { font-size:18px; color:var(--muted); margin-bottom:16px; }
-    .answer-zone { min-height:60px; border:1px dashed var(--border); border-radius:14px; padding:12px; display:flex; flex-wrap:wrap; gap:8px; align-content:flex-start; margin-bottom:14px; background:rgba(255,255,255,.02); }
-    .answer-zone.ok { border-color:var(--good); border-style:solid; background:rgba(142,226,142,.08); }
-    .answer-zone.bad { border-color:var(--bad); border-style:solid; background:rgba(255,143,143,.08); }
-    .answer-zone:empty::before { content:'tap the words below in order…'; color:var(--muted); font-size:14px; }
-    .bank { display:flex; flex-wrap:wrap; gap:8px; }
-    .tile { font-size:18px; padding:9px 14px; border-radius:10px; border:1px solid var(--border); background:var(--panel2); cursor:pointer; user-select:none; }
-    .tile:hover { border-color:var(--accent); }
-    .tile.placed { font-weight:700; }
-    .tile .tk { display:inline-block; min-width:15px; height:15px; line-height:15px; text-align:center; margin-right:7px; padding:0 3px; border-radius:4px; background:rgba(255,255,255,.10); font-size:10px; font-weight:700; color:var(--muted); vertical-align:middle; }
-    .kbd-hint { text-align:center; color:var(--muted); font-size:12px; margin-top:14px; }
-    kbd { display:inline-block; padding:1px 6px; border:1px solid var(--border); border-bottom-width:2px; border-radius:5px; background:var(--panel2); font-family:inherit; font-size:11px; color:var(--text); }
-    .controls { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
-    .feedback { margin-top:14px; font-weight:700; min-height:22px; }
-    .feedback.ok { color:var(--good); } .feedback.bad { color:var(--bad); }
-    .correct-line { color:var(--muted); font-size:15px; margin-top:6px; }
-    .score { color:var(--muted); font-size:13px; margin-top:14px; text-align:center; }
-  </style>
 </head>
-<body>
-  <div class="wrap">
-    <div class="nav"><a href="index.html">Home</a><a href="verbs.html">Verbs</a><a href="grammar.html">Grammar</a><a href="flashcards.html">Flashcards</a><a href="vocab.html">Writing</a><a href="words.html">Words</a><span class="here">Builder</span><a href="micro.html">Micro</a><a href="stats.html">Stats</a></div>
-    <h1>Sentence Builder</h1>
-    <div class="sub">Put the scrambled Greek words into the right order to match the English.</div>
+<body data-page="builder">
+  <script src="greeksuite.stats.js"></script>
+  <script src="greeksuite.art.js"></script>
+  <script src="greeksuite.ui.js"></script>
+  <main class="wrap">
+    <script>UI.subnav()</script>
+    <h1>Word order</h1>
+    <p class="lede">The sentence got shuffled. Deal it back out in Greek.</p>
     <div id="root"></div>
-  </div>
+  </main>
 
   <script src="greekgrammar.data.js"></script>
+  <script src="greekvocab.data.js"></script>
   <script>
   (function () {
-    // Build a pool of full Greek sentences from the grammar items.
+    // Full sentences from the grammar items (skipping bare forms like "I play (present)")
+    // plus every word's example sentence.
     var pool = [];
     (window.GRAMMAR || []).forEach(function (p) {
       p.items.forEach(function (it) {
+        if (/\)\s*$/.test(it.en)) return;
         var raw = it.text.replace(/\s*\([^)]+\)\s*$/, '');           // drop trailing cue
         var full = raw.replace('{b}', it.answer).replace(/\s+/g, ' ').trim();
         var words = full.split(' ');
@@ -56,6 +35,11 @@
           pool.push({ words: words, en: it.en, full: full });
         }
       });
+    });
+    (window.VOCAB || []).forEach(function (w) {
+      if (!w.ex || !w.ex.en) return;
+      var words = w.ex.gr.split(/\s+/);
+      if (words.length >= 4 && words.length <= 9) pool.push({ words: words, en: w.ex.en, full: words.join(' ') });
     });
 
     var root = document.getElementById('root');
@@ -77,8 +61,8 @@
     function render() {
       var q = state.q;
       var zoneCls = state.checked ? (state.ok ? ' ok' : ' bad') : '';
-      var placed = state.placed.map(function (t) { return '<span class="tile placed" data-place="' + t.id + '">' + esc(t.word) + '</span>'; }).join('');
-      var bank = state.bank.map(function (t, i) { return '<span class="tile" data-bank="' + t.id + '">' + (i < 9 ? '<span class="tk">' + (i + 1) + '</span>' : '') + esc(t.word) + '</span>'; }).join('');
+      var placed = state.placed.map(function (t) { return '<button class="tile placed" data-place="' + t.id + '">' + esc(t.word) + '</button>'; }).join('');
+      var bank = state.bank.map(function (t, i) { return '<button class="tile" data-bank="' + t.id + '">' + (i < 9 ? '<span class="tk">' + (i + 1) + '</span>' : '') + esc(t.word) + '</button>'; }).join('');
       var hint = state.checked
         ? '<kbd>Enter</kbd> next'
         : '<kbd>1</kbd>–<kbd>9</kbd> place · <kbd>Backspace</kbd> remove · <kbd>Enter</kbd> check · <kbd>C</kbd> clear';
@@ -87,14 +71,14 @@
         '<div class="answer-zone' + zoneCls + '" id="zone">' + placed + '</div>' +
         '<div class="bank" id="bank">' + bank + '</div>' +
         '<div class="feedback ' + (state.checked ? (state.ok ? 'ok' : 'bad') : '') + '">' +
-          (state.checked ? (state.ok ? '✓ Correct!' : '✗ Not quite') : '') +
-          (state.checked && !state.ok ? '<div class="correct-line">' + esc(q.full) + '</div>' : '') + '</div>' +
+          (state.checked ? (state.ok ? '<span lang="el">Σωστά!</span> ' + UI.say(q.full, true) : 'We had it in a different order. Greek is flexible, so yours may work too.') : '') +
+          (state.checked && !state.ok ? '<div class="correct-line">' + UI.say(q.full, true) + '<span lang="el">' + esc(q.full) + '</span></div>' : '') + '</div>' +
         '<div class="controls">' +
-          (state.checked ? '<button class="btn-primary" id="nextBtn">Next →</button>' :
+          (state.checked ? '<button class="btn-primary" id="nextBtn">Next</button>' :
             '<button class="btn-primary" id="checkBtn"' + (state.placed.length === q.words.length ? '' : ' disabled') + '>Check</button><button id="clearBtn">Clear</button>') +
         '</div>' +
         '<div class="kbd-hint">' + hint + '</div></div>' +
-        '<div class="score">' + state.score + ' / ' + state.n + ' correct</div>';
+        '<div class="score">' + (state.n ? state.score + ' of ' + state.n + ' right' : '') + '</div>';
 
       root.querySelectorAll('[data-bank]').forEach(function (b) { b.addEventListener('click', function () {
         if (state.checked) return; placeById(+b.getAttribute('data-bank'));
@@ -116,6 +100,8 @@
       var attempt = state.placed.map(function (t) { return t.word; }).join(' ');
       state.ok = attempt === state.q.full;
       state.checked = true; state.n += 1; if (state.ok) state.score += 1;
+      UI.sound(state.ok ? 'good' : 'bad'); UI.speak(state.q.full);
+      if (window.GSStats) GSStats.touchStreak();
       render();
     }
 

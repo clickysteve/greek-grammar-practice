@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Stories · Περίπτερο</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="suite.css">
+</head>
+<body data-page="stories">
+  <script src="greeksuite.stats.js"></script>
+  <script src="greeksuite.art.js"></script>
+  <script src="greeksuite.ui.js"></script>
+  <main class="wrap" id="app"></main>
+  <script src="greeksuite.srs.js"></script>
+  <script src="greekvocab.data.js"></script>
+  <script src="greekvocab.srsbridge.js"></script>
+  <script src="greekgrammar.data.js"></script>
+  <script src="greekstories.data.js"></script>
+  <script>
+  (function () {
+    var U = UI, esc = U.esc, app = document.getElementById('app'), done = U.get('gvm_stories', {});
+    function list() {
+      document.title = 'Stories · Περίπτερο';
+      app.innerHTML = '<h1>Stories</h1><p class="lede">Short conversations around town, and you are in them. Someone talks, you pick what to say back. Every wrong answer tells you why.</p><div class="scenes">' +
+        STORIES.map(function (s) { var d = done[s.id]; return '<a class="scene" href="#' + s.id + '" style="--c:' + s.c + '">' + ART.svg(s.art, 96) + '<div><span class="lv" style="margin:0 0 4px">' + s.level + (d ? ' · best ' + d.best + '/' + turns(s) : '') + '</span><b lang="el">' + s.title + '</b><span>' + s.en + '</span></div></a>'; }).join('') + '</div>';
+    }
+    function turns(s) { return s.lines.filter(function (l) { return !l[0]; }).length; }
+    var cur = null;
+    function play(s) {
+      var i = 0, right = 0, tries = 0, token = cur = {};
+      document.title = s.title + ' · Περίπτερο';
+      app.innerHTML = '<p style="margin:0 0 14px"><a class="btn" href="#">All stories</a></p><div class="stage" style="--c:' + s.c + '">' + ART.svg(s.art, 84) + '<div><h1 lang="el">' + s.title + '</h1><p>' + s.en + ' (' + s.level + '). Tap a bubble for the English.</p></div></div><div class="talk" id="talk"></div>';
+      var talk = document.getElementById('talk');
+      function bubble(l) {
+        var d = document.createElement('div'); d.className = 'line' + (l[0] ? '' : ' me');
+        d.innerHTML = '<div class="bub" tabindex="0" role="button">' + (l[0] ? '<small lang="el">' + l[0] + '</small>' : '') + '<span lang="el">' + esc(l[1]) + '</span><em>' + esc(l[2]) + '</em></div>' + U.say(l[1], true);
+        var b = d.firstChild; b.onclick = function () { d.classList.toggle('open'); }; b.onkeydown = function (e) { if (e.key === 'Enter') b.onclick(); };
+        talk.appendChild(d); return d;
+      }
+      function step() {
+        if (cur !== token) return;
+        var l = s.lines[i]; if (!l) return end();
+        if (l[0]) { bubble(l).scrollIntoView({ block: 'nearest', behavior: 'smooth' }); U.speak(l[1]); i++; setTimeout(step, s.lines[i] && s.lines[i][0] ? 1400 : 550); return; }
+        tries = 0;
+        var t = document.createElement('div'); t.className = 'turn';
+        t.innerHTML = '<p class="muted">Your turn. You want to say:</p><p style="font-size:20px;font-weight:700">' + esc(l[2]) + '</p><div class="choices">' + U.shuffle([[l[1]], l[3], l[4]]).map(function (o, k) { return '<button class="choice" lang="el" data-o="' + esc(o[0]) + '"><span class="ck">' + (k + 1) + '</span>' + esc(o[0]) + '</button>'; }).join('') + '</div><div class="note" aria-live="polite"></div>';
+        talk.appendChild(t); t.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        t.querySelectorAll('.choice').forEach(function (b) { b.onclick = function () {
+          var o = b.getAttribute('data-o');
+          if (o === l[1]) { if (!tries) right++; GSStats.touchStreak(); U.sound('good'); t.remove(); bubble(l); U.speak(l[1]); i++; setTimeout(step, U.hasVoice() ? 1900 : 700); return; }
+          tries++; U.sound('bad'); b.disabled = true; b.classList.add('wrong');
+          t.querySelector('.note').innerHTML = '<p class="why">' + esc((l[3][0] === o ? l[3] : l[4])[1]) + '</p>'; t.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }; });
+      }
+      function end() {
+        var n = turns(s), d = done[s.id], first = !d; done[s.id] = { best: Math.max(right, d ? d.best : 0), times: (d ? d.times : 0) + 1, last: Date.now() }; U.set('gvm_stories', done); U.sound('win');
+        var e = document.createElement('div'); e.className = 'turn done'; var srs = U.get('gvm_vocab_srs', {});
+        e.innerHTML = (first ? U.prizeHtml(U.award()) : '') + '<h2 style="margin-top:14px">' + right + ' of ' + n + ' right first time</h2><p>Words worth keeping. Add the ones you want to your flashcards.</p><div class="vocab-pick">' +
+          s.words.map(function (w, k) { return '<div>' + U.say(w[0], true) + '<span><b lang="el">' + (w[2] ? w[2] + ' ' : '') + w[0] + '</b><br>' + esc(w[1]) + '</span><button data-k="' + k + '"' + (srs[w[0]] ? ' disabled>Added' : '>Add') + '</button></div>'; }).join('') + '</div>' +
+          '<p>The grammar behind it: ' + s.g.map(function (id) { var p = GRAMMAR.filter(function (x) { return x.id === id; })[0]; return p ? '<a href="grammar.html#' + id + '">' + esc(p.title) + '</a>' : ''; }).filter(Boolean).join(', ') + '</p>' +
+          '<div class="row"><a class="btn btn-primary" href="#">More stories</a><button id="again">Play it again</button></div>';
+        talk.appendChild(e); e.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        document.getElementById('again').onclick = function () { play(s); window.scrollTo(0, 0); };
+        e.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { keep(s.words[+b.dataset.k]); b.disabled = true; b.textContent = 'Added'; }; });
+      }
+      setTimeout(step, 250);
+    }
+    function keep(w) { // into the flashcard deck; words we don't already have become custom words
+      if (!VOCAB.some(function (x) { return x.gr === w[0]; })) {
+        var t = U.get('gvm_vocab_track', {}); if (!Array.isArray(t.__custom)) t.__custom = [];
+        if (!t.__custom.some(function (x) { return x.gr === w[0]; })) t.__custom.push({ gr: w[0], en: w[1], art: w[2], pos: w[3], register: 'everyday', theme: 'everyday', custom: true });
+        U.set('gvm_vocab_track', t);
+      }
+      var srs = U.get('gvm_vocab_srs', {}); if (!srs[w[0]]) { srs[w[0]] = { stage: 0, due: Date.now(), seen: 0, correct: 0, last: null }; U.set('gvm_vocab_srs', srs); }
+    }
+    document.addEventListener('keydown', function (e) { if (/^[1-3]$/.test(e.key)) { var b = document.querySelectorAll('.turn .choice')[+e.key - 1]; if (b) b.click(); } });
+    function route() { U.stopSpeech(); cur = null; var s = STORIES.filter(function (x) { return '#' + x.id === location.hash; })[0]; if (s) play(s); else list(); window.scrollTo(0, 0); }
+    window.addEventListener('hashchange', route); route();
+  })();
+  </script>
+</body>
+</html>

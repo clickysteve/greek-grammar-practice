@@ -35,7 +35,8 @@ const tenses = [
   { key: 'perfect', label: 'Perfect' },
   { key: 'pluperfect', label: 'Pluperfect' },
   { key: 'imperative', label: 'Imperative' },
-  { key: 'mixed', label: 'Mixed' }
+  { key: 'core', label: 'Main three' },
+  { key: 'mixed', label: 'All mixed' }
 ];
 const drillTypes = [
   { key: 'vocab', label: 'Vocabulary (1sg)' },
@@ -186,7 +187,7 @@ function conjugate(v, tense) {
 const state = {
   drillType: 'vocab',
   direction: 'en-to-gr',
-  tense: 'mixed',
+  tense: 'core',
   person: 'random',
   set: 1,
   mode: 'typed',
@@ -198,8 +199,9 @@ const state = {
   seen: 0,
   revealed: false,
   checked: false,
-  tableCollapsed: false,
+  tableCollapsed: true,
   lastRating: null,
+  suggested: null,
   ratings: JSON.parse(localStorage.getItem('gvm_ratings') || '{}'),
   history: JSON.parse(localStorage.getItem('gvm_history') || '{}'),
   schedule: JSON.parse(localStorage.getItem('gvm_schedule') || '{}')
@@ -210,8 +212,7 @@ const el = {};
  'shuffleBtn','revealBtn','nextBtn','promptLabel','promptText','personChip','hintText','typedWrap','answerInput',
  'checkBtn','clearTypedBtn','feedback','answersBox','answerGrid','grammarBtn','grammarIcon','grammarContent',
  'siblingsBtn','siblingsIcon','siblingsContent','toggleTableBtn','tableWrap','verbRows','cardsN','seenN','strongN','weakN',
- 'modePill','exportBtn','importBtn','clearProgressBtn','importFile','accentPicker','bgPicker','panelPicker','textPicker',
- 'resetThemeBtn','exampleBox','exampleGr','exampleEn']
+ 'modePill','exportBtn','importBtn','clearProgressBtn','importFile','presets','rateBox','rateHint','exampleBox','exampleGr','exampleEn']
  .forEach(id => el[id] = document.getElementById(id));
 
 /* ----------------- Storage ----------------- */
@@ -284,7 +285,7 @@ function ooMixExplanation(typed, expected) {
   if (wroteO) parts.push(`ο where it should be ω${wroteO > 1 ? ` (×${wroteO})` : ''}`);
   if (wroteW) parts.push(`ω where it should be ο${wroteW > 1 ? ` (×${wroteW})` : ''}`);
   const msg = parts.length ? `you wrote ${parts.join(' and ')}` : 'one of ο/ω is wrong';
-  return `Right sounds, wrong letter — ${msg}. Correct form: ${expected}.`;
+  return `${msg[0].toUpperCase() + msg.slice(1)}. Correct form: ${expected}.`;
 }
 
 function isCombining(ch) { const code = ch.charCodeAt(0); return code >= 768 && code <= 879; }
@@ -349,6 +350,7 @@ function verbsInScope() {
 }
 
 function tenseOptions() {
+  if (state.tense === 'core') return ['present', 'past', 'future'];
   return state.tense === 'mixed' ? DRILL_TENSES : [state.tense];
 }
 function personOptionsFor(tense) {
@@ -448,6 +450,24 @@ function scheduleCard(level) {
 
 /* ----------------- UI rendering ----------------- */
 
+// One-tap drills. Each is just a bundle of the settings under "Build your own drill".
+const PRESETS = [
+  { label: 'Everyday mix', note: 'Present, past, future', set: { drillType: 'vocab', direction: 'en-to-gr', tense: 'core', set: 1, review: 'all' } },
+  { label: 'Simple past', note: 'I went, you went, all persons', set: { drillType: 'conjugation', direction: 'en-to-gr', tense: 'past', person: 'random', set: 'all', review: 'all' } },
+  { label: 'Present endings', note: 'All six persons', set: { drillType: 'conjugation', direction: 'en-to-gr', tense: 'present', person: 'random', set: 'all', review: 'all' } },
+  { label: 'Read and recognise', note: 'Greek to English', set: { drillType: 'vocab', direction: 'gr-to-en', tense: 'core', set: 'all', review: 'all' } }
+];
+function renderPresets() {
+  if (!el.presets) return;
+  el.presets.innerHTML = PRESETS.map((p, i) => {
+    const on = Object.keys(p.set).every(k => state[k] === p.set[k]) && !state.search;
+    return `<button data-p="${i}"${on ? ' class="active"' : ''}>${p.label}<small>${p.note}</small></button>`;
+  }).join('');
+  el.presets.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    Object.assign(state, PRESETS[+b.dataset.p].set); state.search = ''; el.search.value = ''; nextCard();
+  }));
+}
+
 function buttonSet(container, items, current, onClick) {
   if (!container) return;
   container.innerHTML = '';
@@ -472,11 +492,30 @@ function renderControls() {
   buttonSet(el.reviewBtns, reviewFilters, state.review, v => { state.review = v; nextCard(); });
   buttonSet(el.ratingBtns, ratings, state.lastRating, v => { scheduleCard(Number(v)); renderStats(); nextCard(); });
   el.personGroup.style.display = state.drillType === 'conjugation' ? '' : 'none';
+  renderPresets(); renderRate();
+}
+
+// Rating row under the card: appears once the answer is out. After a typed answer one
+// rating is pre-picked, and moving on (Enter) accepts it, so nothing goes unrecorded.
+function renderRate() {
+  const open = state.revealed && !!state.current;
+  el.rateBox.classList.toggle('show', open);
+  el.nextBtn.textContent = open ? 'Next' : 'Skip';
+  el.nextBtn.classList.toggle('btn-primary', open);
+  el.revealBtn.style.display = open ? 'none' : '';
+  el.checkBtn.parentElement.style.display = state.checked || open ? 'none' : '';
+  el.ratingBtns.querySelectorAll('button').forEach((b, i) => { b.classList.remove('active'); b.classList.toggle('suggest', i === state.suggested); });
+  el.rateHint.textContent = state.suggested != null ? `Next saves it as ${state.suggested}. 0 is no idea, 5 is mastered.` : '0 is no idea, 5 is mastered. Next leaves it unrated.';
+}
+function advance() {
+  if (state.checked && state.suggested != null) { scheduleCard(state.suggested); renderStats(); }
+  nextCard();
 }
 
 function renderMode() { el.typedWrap.style.display = state.mode === 'typed' ? 'block' : 'none'; }
 function resetTyped() {
   state.checked = false;
+  state.suggested = null;
   el.answerInput.value = '';
   el.answerInput.className = 'answer-input';
   el.feedback.className = 'feedback';
@@ -484,6 +523,7 @@ function resetTyped() {
 }
 function reveal() {
   state.revealed = true;
+  renderRate();
   el.answersBox.classList.add('show');
   if (el.exampleBox && el.exampleBox.dataset.hasContent === '1') el.exampleBox.style.display = '';
 }
@@ -491,6 +531,7 @@ function hideReveal() {
   state.revealed = false;
   el.answersBox.classList.remove('show');
   if (el.exampleBox) el.exampleBox.style.display = 'none';
+  renderRate();
 }
 
 function renderAnswers(v, tense, personIdx) {
@@ -528,7 +569,7 @@ function renderAnswers(v, tense, personIdx) {
 function renderHint(instruction) {
   const note = (window.GRAMMAR_NOTES || {})[state.currentTense];
   if (!note) { el.hintText.textContent = instruction; return; }
-  el.hintText.innerHTML = `<div class="hint-main">${instruction}</div><div class="hint-note"><strong>Grammar cue:</strong> ${note.short}</div>`;
+  el.hintText.innerHTML = `<div class="hint-main">${instruction}</div><div class="hint-note">${note.short}</div>`;
 }
 
 function renderExample(v, tense) {
@@ -682,7 +723,7 @@ function aoristBlock(v) {
   let examplesList = '';
   if (rule.examples) {
     examplesList = `<p class="cb-desc" style="margin-top:8px;">` +
-      rule.examples.map(e => `<span style="display:inline-block; margin-right:14px; color:var(--text);">${escapeHtml(e)}</span>`).join('') +
+      rule.examples.map(e => `<span style="display:inline-block; margin-right:14px; font-weight:650;">${escapeHtml(e)}</span>`).join('') +
       `</p>`;
   }
 
@@ -765,7 +806,7 @@ function pastContBlock(v) {
   let examplesList = '';
   if (rule.examples) {
     examplesList = `<p class="cb-desc" style="margin-top:8px;">` +
-      rule.examples.map(e => `<span style="display:inline-block; margin-right:14px; color:var(--text);">${escapeHtml(e)}</span>`).join('') +
+      rule.examples.map(e => `<span style="display:inline-block; margin-right:14px; font-weight:650;">${escapeHtml(e)}</span>`).join('') +
       `</p>`;
   }
 
@@ -897,23 +938,23 @@ function renderCard() {
     if (state.direction === 'en-to-gr') {
       el.promptText.textContent = `${person.pronounEn} · ${v.english}`;
       renderHint(`Type the Greek ${tenseLabel.toLowerCase()} form for the ${person.label.toLowerCase()}.`);
-      el.answerInput.placeholder = 'Type the Greek form';
+      el.answerInput.placeholder = 'Type it in Greek';
     } else {
       const form = conjugatedFormFor(v, tense, personIdx);
       el.promptText.textContent = form;
       renderHint(`Type the English meaning (use “${person.pronounEn}” as the subject).`);
-      el.answerInput.placeholder = 'Type the English meaning';
+      el.answerInput.placeholder = 'Type it in English';
     }
   } else {
     el.personChip.style.display = 'none';
     if (state.direction === 'en-to-gr') {
       el.promptText.textContent = v.english;
       renderHint(`Type the Greek for ${tenseLabel.toLowerCase()} (${tense === 'imperative' ? '2sg' : '1sg'}).`);
-      el.answerInput.placeholder = 'Type the Greek answer here';
+      el.answerInput.placeholder = 'Type it in Greek';
     } else {
       el.promptText.textContent = displayForm(v, tense);
       renderHint('Type the English meaning, then check yourself.');
-      el.answerInput.placeholder = 'Type the English answer here';
+      el.answerInput.placeholder = 'Type it in English';
     }
   }
   renderAnswers(v, tense, personIdx);
@@ -936,47 +977,58 @@ function checkAnswer() {
   if (!state.current) return;
   const exp = expectedAnswer();
   const typed = el.answerInput.value;
+  if (!typed.trim()) { reveal(); return; }
   state.checked = true;
   el.answerInput.className = 'answer-input';
   el.feedback.className = 'feedback';
   const answerDisplay = exp.join(' / ');
   if (state.direction === 'en-to-gr') {
     const match = compareGreek(typed, exp);
+    state.suggested = { correct: 4, accent: 3, 'oo-mix': 2 }[match.result] || 1;
     if (match.result === 'correct') {
       el.answerInput.classList.add('correct'); el.feedback.classList.add('correct');
-      el.feedback.textContent = `Correct: ${answerDisplay}. Rate 0–5 or press Enter/Space for next.`;
+      el.feedback.textContent = `Μπράβο! ${answerDisplay}`;
     } else if (match.result === 'accent') {
       el.answerInput.classList.add('accent'); el.feedback.classList.add('accent');
       el.feedback.innerHTML =
-        `<span class="feedback-label">Right word — wrong accent.</span>` +
+        `<span class="feedback-label">Right word, wrong accent.</span>` +
         `<span class="big-answer">${escapeHtml(match.expected)}</span>` +
-        `<span class="feedback-tail">${escapeHtml(accentExplanation(typed, match.expected))} Rate 0–5 or press Enter/Space for next.</span>`;
+        `<span class="feedback-tail">${escapeHtml(accentExplanation(typed, match.expected))}</span>`;
     } else if (match.result === 'oo-mix') {
       el.answerInput.classList.add('accent'); el.feedback.classList.add('accent');
       el.feedback.innerHTML =
-        `<span class="feedback-label">Right sounds — wrong letter (ο / ω).</span>` +
+        `<span class="feedback-label">Right sound, wrong letter (ο / ω).</span>` +
         `<span class="big-answer">${escapeHtml(match.expected)}</span>` +
-        `<span class="feedback-tail">${escapeHtml(ooMixExplanation(typed, match.expected))} Rate 0–5 or press Enter/Space for next.</span>`;
+        `<span class="feedback-tail">${escapeHtml(ooMixExplanation(typed, match.expected))}</span>`;
     } else {
       el.answerInput.classList.add('wrong'); el.feedback.classList.add('wrong');
       el.feedback.innerHTML =
         `<span class="feedback-label">Not quite. Correct answer:</span>` +
         `<span class="big-answer">${escapeHtml(answerDisplay)}</span>` +
-        `<span class="feedback-tail">Rate 0–5 or press Enter/Space for next.</span>`;
+        '';
     }
   } else {
-    if (norm(typed) === norm(exp[0])) {
+    // "say / tell" accepts either half
+    const ok = [exp[0], ...exp[0].split('/')].some(x => norm(typed).replace(/^(to|i) /, '') === norm(x));
+    state.suggested = ok ? 4 : 1;
+    if (ok) {
       el.answerInput.classList.add('correct'); el.feedback.classList.add('correct');
-      el.feedback.textContent = `Correct: ${exp[0]}. Rate 0–5 or press Enter/Space for next.`;
+      el.feedback.textContent = `Μπράβο! ${exp[0]}`;
     } else {
       el.answerInput.classList.add('wrong'); el.feedback.classList.add('wrong');
       el.feedback.innerHTML =
         `<span class="feedback-label">Not quite. Correct answer:</span>` +
         `<span class="big-answer">${escapeHtml(exp[0])}</span>` +
-        `<span class="feedback-tail">Rate 0–5 or press Enter/Space for next.</span>`;
+        '';
     }
   }
   reveal();
+  if (window.UI) {
+    UI.sound(state.suggested >= 3 ? 'good' : 'bad');
+    UI.speak(state.direction === 'en-to-gr' ? exp[0] : el.promptText.textContent);
+    const big = el.feedback.querySelector('.big-answer');
+    if (state.direction === 'en-to-gr') (big || el.feedback).insertAdjacentHTML('beforeend', ' ' + UI.say(exp[0], true));
+  }
 }
 
 function nextCard() {
@@ -1040,7 +1092,7 @@ el.search.addEventListener('input', e => {
 });
 el.shuffleBtn.addEventListener('click', nextCard);
 el.revealBtn.addEventListener('click', reveal);
-el.nextBtn.addEventListener('click', nextCard);
+el.nextBtn.addEventListener('click', advance);
 el.checkBtn.addEventListener('click', checkAnswer);
 el.clearTypedBtn.addEventListener('click', resetTyped);
 
@@ -1049,7 +1101,7 @@ el.siblingsBtn.addEventListener('click', () => { const open = el.siblingsContent
 el.toggleTableBtn.addEventListener('click', () => {
   state.tableCollapsed = !state.tableCollapsed;
   el.tableWrap.style.display = state.tableCollapsed ? 'none' : 'block';
-  el.toggleTableBtn.textContent = state.tableCollapsed ? 'Expand' : 'Collapse';
+  el.toggleTableBtn.textContent = state.tableCollapsed ? 'Show' : 'Hide';
 });
 el.exportBtn.addEventListener('click', exportProgress);
 el.importBtn.addEventListener('click', () => el.importFile.click());
@@ -1059,8 +1111,8 @@ el.clearProgressBtn.addEventListener('click', clearProgress);
 el.answerInput.addEventListener('keydown', e => {
   if (e.repeat) return;
   if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); reveal(); return; }
-  if (e.key === 'Enter') { e.preventDefault(); if (state.revealed || state.checked) nextCard(); else checkAnswer(); }
-  if (e.key === ' ' && (state.revealed || state.checked)) { e.preventDefault(); nextCard(); }
+  if (e.key === 'Enter') { e.preventDefault(); if (state.revealed || state.checked) advance(); else checkAnswer(); }
+  if (e.key === ' ' && (state.revealed || state.checked)) { e.preventDefault(); advance(); }
 });
 document.addEventListener('keydown', e => {
   if (e.repeat) return;
@@ -1070,23 +1122,9 @@ document.addEventListener('keydown', e => {
     if (/^[0-5]$/.test(e.key) && (state.revealed || state.checked)) { e.preventDefault(); scheduleCard(Number(e.key)); renderStats(); nextCard(); }
     return;
   }
-  if (e.key === ' ') { e.preventDefault(); if (state.revealed) nextCard(); else reveal(); }
+  if (/^(BUTTON|SUMMARY|A)$/.test(document.activeElement.tagName) && (e.key === ' ' || e.key === 'Enter')) return;
+  if (e.key === ' ') { e.preventDefault(); if (state.revealed) advance(); else reveal(); }
   if (/^[0-5]$/.test(e.key) && (state.revealed || state.checked)) { e.preventDefault(); scheduleCard(Number(e.key)); renderStats(); nextCard(); }
-});
-
-/* Theme: set CSS variables without reloading */
-const root = document.documentElement;
-function setVar(name, value) { root.style.setProperty(name, value); }
-el.accentPicker.addEventListener('input', e => { setVar('--accent', e.target.value); setVar('--accent-strong', e.target.value); });
-el.bgPicker.addEventListener('input', e => { setVar('--bg', e.target.value); document.body.style.background = e.target.value; });
-el.panelPicker.addEventListener('input', e => { setVar('--panel', e.target.value); document.querySelectorAll('.panel, .inline-panel').forEach(p => p.style.background = e.target.value); });
-el.textPicker.addEventListener('input', e => { setVar('--text', e.target.value); });
-el.resetThemeBtn.addEventListener('click', () => {
-  const defaults = { '--accent': '#ff9f43', '--accent-strong': '#ff9f43', '--bg': '#111315', '--panel': '#1b1f24', '--text': '#eef2f7' };
-  Object.entries(defaults).forEach(([k,v]) => setVar(k, v));
-  document.body.style.background = '';
-  document.querySelectorAll('.panel, .inline-panel').forEach(p => p.style.background = '');
-  el.accentPicker.value = '#ff9f43'; el.bgPicker.value = '#111315'; el.panelPicker.value = '#1b1f24'; el.textPicker.value = '#eef2f7';
 });
 
 /* Boot */

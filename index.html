@@ -2,133 +2,117 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Greek — Home</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Περίπτερο · Greek practice</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="suite.css">
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: Inter, system-ui, sans-serif;
-      background: radial-gradient(circle at top, rgba(255,159,67,.08), transparent 28%), linear-gradient(180deg, #0f1114 0%, #171a1f 100%);
-      color: var(--text); }
-    .wrap { max-width: 960px; margin: 0 auto; padding: 24px; }
-    .top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
-    h1 { font-size: clamp(30px, 6vw, 48px); margin: 0; letter-spacing: -.04em; }
-    .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
-    .streak { text-align: right; }
-    .streak-n { font-size: 30px; font-weight: 800; color: var(--accent); }
-    .streak-l { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
-
-    .due-hero { border: 1px solid var(--border); border-radius: 22px; background: radial-gradient(circle at top, rgba(255,159,67,.10), transparent 55%), #12161b; padding: 22px; margin-bottom: 18px; text-align: center; }
-    .due-num { font-size: 60px; font-weight: 800; line-height: 1; }
-    .due-label { color: var(--muted); text-transform: uppercase; letter-spacing: .12em; font-size: 13px; margin: 6px 0 14px; }
-    .due-break { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
-    .due-pill { border: 1px solid var(--border); border-radius: 999px; padding: 7px 14px; font-size: 13px; color: var(--text); text-decoration: none; background: var(--panel2); }
-    .due-pill:hover { border-color: var(--accent); }
-    .due-pill b { color: var(--accent); }
-    .due-pill.zero { opacity: .5; }
-
-    .section-h { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 22px 0 10px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
-    .card { display: block; text-decoration: none; color: var(--text); border: 1px solid var(--border); border-radius: 16px; background: var(--panel); padding: 16px; box-shadow: var(--shadow); transition: border-color .15s, transform .1s; }
-    .card:hover { border-color: var(--accent); transform: translateY(-2px); }
-    .card-icon { font-size: 26px; }
-    .card-title { font-weight: 700; font-size: 17px; margin: 8px 0 4px; }
-    .card-desc { font-size: 13px; color: var(--muted); line-height: 1.45; }
-    .card-stat { font-size: 12px; color: var(--accent); margin-top: 8px; }
-
-    .trouble { border: 1px solid var(--border); border-radius: 16px; background: var(--panel); padding: 16px; }
-    .trouble-empty { color: var(--muted); font-size: 14px; }
-    .trouble-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed rgba(255,255,255,.08); text-decoration: none; color: var(--text); }
-    .trouble-row:last-child { border-bottom: 0; }
-    .trouble-type { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); min-width: 62px; text-align: center; }
-    .trouble-type.verb { color: var(--present, #4ea1ff); }
-    .trouble-type.grammar { color: var(--accent); }
-    .trouble-type.vocab { color: #b78cff; }
-    .trouble-label { flex: 1; font-weight: 600; }
-    .trouble-sub { font-size: 12px; color: var(--bad); white-space: nowrap; }
-  </style>
 </head>
-<body>
-  <div class="wrap">
-    <div class="top">
-      <div><h1>Γεια σου, Steve</h1><div class="sub">Your Greek practice hub</div></div>
-      <div class="streak"><div class="streak-n" id="streakN">0</div><div class="streak-l">day streak</div></div>
+<body data-page="home">
+  <script src="greeksuite.stats.js"></script>
+  <script src="greeksuite.art.js"></script>
+  <script src="greeksuite.ui.js"></script>
+  <main>
+  <section class="sky">
+    <svg class="city" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="var(--city)">
+      <path d="M0 260V150h90v-34h70v30h54V92h84v60h40v-42h110v62h60V84h70v56h64v-50h96v76h50V70h88v80h56v-36h104v44h66v-58h98v160z" opacity=".55"/>
+      <path d="M118 116V88M112 94h14M250 92V62M242 70h16M242 78h16M612 84V56M604 62h16M880 70V42M872 48h16M872 56h16M1150 100V74M1143 80h14" stroke="var(--city)" stroke-width="3" opacity=".55"/>
+      <path d="M0 260v-62h130v-26h96v40h120v-52h104v60h150v-44h120v36h130v-58h110v50h120v-34h120v90z"/></g>
+      <g fill="var(--bead)" class="lit"><path d="M640 184h12v16h-12zM870 172h12v16h-12zM910 172h12v16h-12zM1060 200h12v16h-12zM1100 200h12v16h-12zM30 214h12v16H30z"/></g></svg>
+    <div class="hero">
+      <div class="hero-copy">
+        <h1 id="hello" lang="el">Γεια σου, Steve</h1>
+        <p id="pitch"></p>
+        <div class="sizes" id="sizes"></div>
+        <p class="level" id="level"></p>
+      </div>
+      <svg class="kiosk" id="kiosk" viewBox="0 0 640 560" role="group" aria-label="The kiosk. Everything on it is a way to practise."></svg>
     </div>
-
-    <div class="due-hero">
-      <div class="due-num" id="dueNum">0</div>
-      <div class="due-label">reviews due now</div>
-      <div class="due-break" id="dueBreak"></div>
+  </section>
+  <div class="wrap wide" style="padding-top:34px">
+    <h2>On the shelves</h2>
+    <div class="shelves" id="shelves"></div>
+    <div class="duo">
+      <section class="panel"><h2 id="weekH">This week</h2><div class="week" id="week"></div><p class="muted" id="weekNote" style="margin:0"></p></section>
+      <section class="panel"><h2>Needs another look</h2><div id="trouble"></div></section>
     </div>
-
-    <div class="section-h">Practice</div>
-    <div class="grid" id="toolGrid"></div>
-
-    <div class="section-h">Trouble spots — your weakest items</div>
-    <div class="trouble" id="trouble"></div>
+    <section class="panel"><h2>Your collection</h2><p class="muted" style="margin:-6px 0 18px">Finish a daily round or a new story and something from the kiosk is yours.</p><div class="stickers" id="stickers"></div></section>
+    <p style="margin:0"><button id="backup">Back up or restore progress</button></p>
   </div>
+  </main>
 
   <script src="greeksuite.srs.js"></script>
   <script src="greekgrammar.data.js"></script>
   <script src="greekvocab.data.js"></script>
-  <script src="greeksuite.stats.js"></script>
+  <script src="greekstories.data.js"></script>
+  <script src="greekvocab.backup.js"></script>
   <script>
   (function () {
-    var S = window.GSStats;
-    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-    var st = S.streak(); // read-only: only graded answers count as practice
-    document.getElementById('streakN').textContent = st.days || 0;
+    var S = GSStats, U = UI, esc = U.esc, $ = function (id) { return document.getElementById(id); };
+    var g = S.grammar(), o = S.vocab(), v = S.verbs(), log = S.days(), cfg = U.get('gvm_today', {}), h = new Date().getHours(), today = S.todayStr();
+    $('hello').textContent = (h < 5 ? 'Ακόμα ξύπνιος' : h < 13 ? 'Καλημέρα' : h < 18 ? 'Γεια σου' : 'Καλησπέρα') + (h < 5 ? ';' : ', Steve');
+    var due = g.due + o.srsDue, did = log[today] || 0;
+    $('pitch').textContent = did ? 'You have already practised today. Another small one?' : due > 40 ? 'Things piled up while you were away. No need to clear it all, one round is plenty.' : due ? 'A few things are ready for another look. Have one with your coffee.' : 'One short round, a bit of everything. Have it with your coffee.';
+    $('sizes').innerHTML = [[6, 'Εσπρέσο', '2 min', 'espresso'], [12, 'Φρέντο', '5 min', 'freddo'], [20, 'Φραπές', '9 min', 'frappe']].map(function (s) { return '<a class="size' + (s[0] === (cfg.size || 12) ? ' pick' : '') + '" href="today.html?n=' + s[0] + '">' + ART.svg(s[3], 70) + '<b lang="el">' + s[1] + '</b><span>' + s[2] + '</span></a>'; }).join('');
+    $('level').innerHTML = (cfg.level ? 'New words come from ' + esc(cfg.level) + '. ' : '') + '<a href="today.html">Change your level</a>';
 
-    var v = S.verbs(), g = S.grammar(), o = S.vocab();
-    var total = g.due + o.srsDue; // verbs are conjugation practice, not a learning-SRS — excluded here
-    document.getElementById('dueNum').textContent = total;
-    function pill(href, n, label) {
-      return '<a class="due-pill' + (n ? '' : ' zero') + '" href="' + href + '"><b>' + n + '</b> ' + label + '</a>';
-    }
-    document.getElementById('dueBreak').innerHTML =
-      pill('grammar.html', g.due, 'grammar') + pill('flashcards.html', o.srsDue, 'vocab');
+    /* the kiosk */
+    function thing(name, x, y, s) { return '<svg x="' + x + '" y="' + y + '" width="' + s + '" height="' + s + '" viewBox="0 0 100 100">' + ART.raw[name] + '</svg>'; }
+    function link(href, label, inner) { return '<a href="' + href + '" aria-label="' + label + '"><title>' + label + '</title><g>' + inner + '</g></a>'; }
+    function card(x, y, w, t, r) { return '<g transform="rotate(' + (r || 0) + ' ' + (x + w / 2) + ' ' + y + ')"><rect x="' + x + '" y="' + (y - 17) + '" width="' + w + '" height="25" fill="#ffef9e"/><text x="' + (x + w / 2) + '" y="' + (y + 2) + '" text-anchor="middle" font-family="Mansalva, cursive" font-size="17" fill="#1a1446">' + t + '</text></g>'; }
+    var k = '<path d="M-1600 536h4000v80h-4000z" fill="var(--pave)"/><ellipse cx="320" cy="538" rx="300" ry="14" fill="#1a1446" opacity=".18"/>';
+    // body
+    k += '<path d="M130 150h380v386H130z" fill="#ffc61a"/><path d="M462 150h48v386h-48z" fill="#e39a00"/><path d="M130 400h380v136H130z" fill="#2340d9"/><path d="M462 400h48v136h-48z" fill="#162a99"/>';
+    // window with warm light, shelves inside
+    k += '<path d="M186 196h232v176H186z" fill="#4a1f10"/><path d="M186 196h232v176H186z" fill="#ffb341" opacity=".28"/><path d="M302 196l-70 176h140z" fill="#ffe08a" opacity=".3"/><path d="M186 254h232v6H186z" fill="#8a4a1c"/>';
+    k += '<g><path d="M192 224h16v30h-16z" fill="#e8391f"/><path d="M212 214h13v40h-13z" fill="#7fd4f5"/><path d="M229 228h18v26h-18z" fill="#0fa383"/><path d="M251 218h13v36h-13z" fill="#ffd23f"/><path d="M340 220h14v34h-14z" fill="#ff8fb7"/><path d="M358 212h14v42h-14z" fill="#fff"/><path d="M376 226h18v28h-18z" fill="#2340d9"/><path d="M398 216h14v38h-14z" fill="#e8391f"/></g>';
+    k += '<circle cx="302" cy="226" r="17" fill="#fff6cf"/><path d="M301 196h2v14h-2z" fill="#1a1446"/>';
+    k += link('today.html', 'Today’s round', thing('freddo', 196, 288, 84)) + link('flashcards.html', 'Flashcards', thing('gum', 340, 296, 74));
+    k += '<path d="M166 368h272v18H166z" fill="#fffdf5"/><path d="M166 380h272v8H166z" fill="#d9d0ea"/>';
+    k += '<g id="cat">' + thing('cat', 268, 288, 84) + '</g>';
+    // lower front: crosswords, sweets, scratch cards, cards
+    k += '<path d="M150 412h292v106H150z" fill="#162a99"/><path d="M150 502h292v16H150z" fill="#0f1d70"/>';
+    k += link('grammar.html', 'Grammar lessons', thing('crossword', 150, 412, 92)) + link('builder.html', 'Word order', thing('cards', 246, 418, 86)) + link('micro.html', 'Quick-fire rounds', thing('scratch', 342, 414, 92));
+    // newspapers hanging on the left
+    k += '<path d="M24 246h106v8H24z" fill="#8a4a1c"/><path d="M34 254h7v282h-7z" fill="#8a4a1c"/>' + link('stories.html', 'Stories', thing('newspaper', 40, 246, 92) + thing('newspaper', 34, 336, 92)) + card(40, 452, 84, 'Ιστορίες', -4);
+    k += link('verbs.html', 'Verbs', thing('battery', 52, 462, 74));
+    // drinks fridge replaced by postcards + word sweets on the right
+    k += '<path d="M526 262h100v274H526z" fill="#e8391f"/><path d="M612 262h14v274h-14z" fill="#a82410"/><path d="M534 272h74v116h-74zM534 398h74v128h-74z" fill="#bfeaf7"/><path d="M534 332h74v5h-74z" fill="#7fb9cc"/>';
+    k += link('vocab.html', 'Writing prompts', thing('postcard', 531, 268, 80)) + card(536, 372, 70, 'Γράψε', 3) + link('words.html', 'Word list', thing('sweets', 530, 412, 82)) + card(536, 516, 70, 'Λέξεις', -3);
+    k += link('stats.html', 'Your progress', '<path d="M452 238v26" stroke="#8a4a1c" stroke-width="4"/>' + thing('beads', 422, 254, 62));
+    k += card(160, 516, 72, 'Κανόνες', 2) + card(262, 516, 56, 'Σειρά', -2) + card(358, 516, 60, 'Ξυστό', 2);
+    // roof, sign and awning
+    k += '<path d="M150 40h340v60H150z" fill="#2340d9"/><path d="M462 40h28v60h-28z" fill="#162a99"/><text x="308" y="83" text-anchor="middle" font-family="Dela, sans-serif" font-size="35" fill="#fff">ΠΕΡΙΠΤΕΡΟ</text>';
+    var aw = ''; for (var i = 0; i < 12; i++) { var x0 = 118 + i * 33.7, x1 = 74 + i * 41, red = i % 2 === 0; aw += '<path d="M' + x0 + ' 98h33.800L' + (x1 + 41) + ' 172a20.500 17 0 0 1-41 0z" fill="' + (red ? '#e8391f' : '#fffdf5') + '"/>'; }
+    k += '<path d="M130 172h380v26H130z" fill="#1a1446" opacity=".28"/>' + aw + '<path d="M118 92h404v10H118z" fill="#a82410"/>';
+    $('kiosk').innerHTML = k;
 
-    // Tool cards
-    var grammarPts = (window.GRAMMAR || []).length;
-    var tools = [
-      { href: 'verbs.html', icon: '🔤', title: 'Verb practice', desc: 'Conjugation & tense drills across persons.', stat: v.rated ? (v.rated + ' cards rated · avg ' + (v.avg != null ? v.avg : '–') + '/5') : 'Start drilling verbs' },
-      { href: 'grammar.html', icon: '🧩', title: 'Grammar', desc: grammarPts + ' lessons, A1–B2, with SRS reviews.', stat: g.lessonsRead ? (g.lessonsRead + ' lessons read · ' + g.mastered + ' mastered') : 'Begin the course' },
-      { href: 'flashcards.html', icon: '🃏', title: 'Vocab flashcards', desc: 'Spaced-repetition recall for vocabulary.', stat: o.srsCount ? (o.srsCount + ' in SRS · ' + o.srsDue + ' due') : 'Build your deck' },
-      { href: 'vocab.html', icon: '✎', title: 'Writing prompts', desc: 'Write using expressive + everyday words.', stat: 'Daily prompt inside' },
-      { href: 'words.html', icon: '📖', title: 'Word list', desc: 'Browse, rate and add vocabulary.', stat: o.rated ? (o.rated + ' words rated') : 'Explore the pool' },
-      { href: 'builder.html', icon: '🧱', title: 'Sentence builder', desc: 'Put scrambled Greek words in order.', stat: 'Word-order practice' },
-      { href: 'micro.html', icon: '🔢', title: 'Micro trainers', desc: 'Numbers, time, dates and prices.', stat: 'Quick practical drills' },
-      { href: 'stats.html', icon: '📊', title: 'Stats', desc: 'Progress and mastery across everything.', stat: 'See your numbers' }
-    ];
-    document.getElementById('toolGrid').innerHTML = tools.map(function (t) {
-      return '<a class="card" href="' + t.href + '">' +
-        '<div class="card-icon">' + t.icon + '</div>' +
-        '<div class="card-title">' + t.title + '</div>' +
-        '<div class="card-desc">' + t.desc + '</div>' +
-        '<div class="card-stat">' + t.stat + '</div></a>';
-    }).join('');
+    /* shelves */
+    var started = Object.keys(U.get('gvm_stories', {})).length;
+    $('shelves').innerHTML = [
+      ['stories.html', 'newspaper', 'Stories', 'Talk your way through ' + STORIES.length + ' small scenes.', started ? started + ' of ' + STORIES.length : 'νέο!'],
+      ['grammar.html', 'crossword', 'Grammar', GRAMMAR.length + ' short lessons, A1 to C1.', g.due ? g.due + ' ready' : ''],
+      ['flashcards.html', 'gum', 'Flashcards', o.srsCount ? o.srsCount + ' words in your pack.' : 'Start your pack of words.', o.srsDue ? o.srsDue + ' ready' : ''],
+      ['verbs.html', 'battery', 'Verbs', 'Tenses and endings, typed.', ''],
+      ['micro.html', 'scratch', 'Quick-fire', 'Numbers, time, prices, gender.', ''],
+      ['builder.html', 'cards', 'Word order', 'Put a shuffled sentence right.', ''],
+      ['vocab.html', 'postcard', 'Writing', 'A prompt and a few words to use.', ''],
+      ['words.html', 'sweets', 'Word list', VOCAB.length + ' words to browse and rate.', '']
+    ].map(function (t) { return '<a class="item" href="' + t[0] + '">' + ART.svg(t[1], 76) + '<b>' + t[2] + '</b><span>' + t[3] + '</span>' + (t[4] ? '<i class="tag-price" lang="el">' + t[4] + '</i>' : '') + '</a>'; }).join('');
 
-    // Trouble spots
-    var grammarTitle = {}; (window.GRAMMAR || []).forEach(function (p) { grammarTitle[p.id] = p.title; });
-    var vocabEn = {}; (window.VOCAB || []).forEach(function (w) { vocabEn[w.gr] = w.en; });
-    var trouble = S.troubleSpots(12).map(function (t) {
-      var label = t.label, sub = t.sub;
-      if (t.type === 'grammar') label = grammarTitle[t.id] || t.label;
-      if (t.type === 'vocab' && vocabEn[t.label]) label = t.label + ' — ' + vocabEn[t.label];
-      return { type: t.type, label: label, sub: sub, href: t.href };
-    });
-    var el = document.getElementById('trouble');
-    if (!trouble.length) {
-      el.innerHTML = '<div class="trouble-empty">Nothing flagged yet. As you practise, the words and points you struggle with will surface here so you can target them.</div>';
-    } else {
-      el.innerHTML = trouble.map(function (t) {
-        // label/sub derive from localStorage keys (imports can poison them) — escape.
-        return '<a class="trouble-row" href="' + esc(t.href) + '">' +
-          '<span class="trouble-type ' + esc(t.type) + '">' + esc(t.type) + '</span>' +
-          '<span class="trouble-label">' + esc(t.label) + '</span>' +
-          '<span class="trouble-sub">' + esc(t.sub) + '</span></a>';
-      }).join('');
-    }
+    /* this week, as worry beads */
+    var d = new Date(), mon = new Date(d); mon.setDate(d.getDate() - (d.getDay() + 6) % 7); var n = 0;
+    $('week').innerHTML = ['Δε', 'Τρ', 'Τε', 'Πε', 'Πα', 'Σα', 'Κυ'].map(function (l, i) { var x = new Date(mon); x.setDate(mon.getDate() + i); var key = S.dayStr(x), on = !!log[key]; if (on) n++; return '<div class="' + (on ? 'on ' : '') + (key === today ? 'now' : '') + '"><i></i><span lang="el">' + l + '</span></div>'; }).join('');
+    var st = S.streak();
+    $('weekNote').textContent = n ? n + (n === 1 ? ' day' : ' days') + ' so far.' + (st.days > 1 ? ' ' + st.days + ' in a row, best ' + st.best + '.' : '') : 'Any answer on any page turns today’s bead amber.';
+
+    /* trouble spots */
+    var title = {}; GRAMMAR.forEach(function (p) { title[p.id] = p.title; }); var en = {}; VOCAB.forEach(function (w) { en[w.gr] = w.en; });
+    var t = S.troubleSpots(6);
+    $('trouble').innerHTML = t.length ? t.map(function (x) { var l = x.type === 'grammar' ? title[x.id] || x.label : x.type === 'vocab' && en[x.label] ? x.label + ', ' + en[x.label] : x.label; return '<a class="trouble-row" href="' + esc(x.href) + (x.type === 'grammar' ? '#' + esc(x.id) : '') + '"><span class="trouble-label">' + esc(l) + '</span><span class="trouble-sub">' + esc(x.sub.replace('leech · ', 'keeps slipping, ')) + '</span></a>'; }).join('') : '<p class="muted" style="margin:0">Nothing yet. Words and grammar you keep missing will turn up here.</p>';
+
+    var have = U.get('gvm_stickers', {});
+    $('stickers').innerHTML = ART.ITEMS.map(function (x) { return '<div class="' + (have[x[0]] ? '' : 'no') + '">' + ART.svg(x[0], 60) + (have[x[0]] ? '<br><span lang="el">' + x[1] + '</span>' : '') + '</div>'; }).join('');
+    $('backup').onclick = function () { GVBackup.openModal(); }; GVBackup.init();
   })();
   </script>
 </body>

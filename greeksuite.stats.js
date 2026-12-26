@@ -5,6 +5,7 @@
  *   gvm_vocab_track             — Vocabulary ratings/custom
  *   gvm_vocab_srs               — Vocabulary flashcard SRS
  *   gvm_streak                  — daily streak {last, days, best}
+ *   gvm_days                    — answers per day {'YYYY-MM-DD': n} (week beads + calendar)
  */
 window.GSStats = (function () {
   'use strict';
@@ -24,6 +25,9 @@ window.GSStats = (function () {
   function touchStreak() {
     var s = J('gvm_streak') || { last: null, days: 0, best: 0 };
     var t = todayStr();
+    var log = J('gvm_days') || {};
+    log[t] = (log[t] || 0) + 1;
+    try { localStorage.setItem('gvm_days', JSON.stringify(log)); } catch (e) {}
     if (s.last !== t) {
       s.days = (s.last === yesterdayStr()) ? (s.days || 0) + 1 : 1;
       s.last = t; s.best = Math.max(s.best || 0, s.days);
@@ -39,6 +43,16 @@ window.GSStats = (function () {
       return { last: s.last, days: 0, best: s.best || 0 };
     }
     return s;
+  }
+
+  // Answers per day. Seeded from the streak for days before the log existed.
+  function days() {
+    var log = J('gvm_days') || {}, s = J('gvm_streak');
+    if (s && s.last) for (var i = 0; i < (s.days || 0); i++) {
+      var d = new Date(s.last + 'T12:00:00'); d.setDate(d.getDate() - i);
+      var k = dayStr(d); if (!log[k]) log[k] = 1;
+    }
+    return log;
   }
 
   /* ---- grammar ----
@@ -197,7 +211,7 @@ window.GSStats = (function () {
   }
 
   return {
-    touchStreak: touchStreak, streak: streak,
+    touchStreak: touchStreak, streak: streak, days: days, dayStr: dayStr,
     grammar: grammar, verbs: verbs, vocab: vocab,
     totalDue: totalDue, troubleSpots: troubleSpots, todayStr: todayStr, MASTER: MASTER
   };

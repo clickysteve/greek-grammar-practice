@@ -2,139 +2,29 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Greek Vocabulary — Word List</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Word list · Περίπτερο</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="suite.css">
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Inter, system-ui, sans-serif;
-      background: radial-gradient(circle at top, rgba(255,159,67,.08), transparent 28%), linear-gradient(180deg, #0f1114 0%, #171a1f 100%);
-      color: var(--text);
-    }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 24px; }
-    h1 { font-size: clamp(24px, 4vw, 34px); margin: 0 0 16px; letter-spacing: -.03em; }
-    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); padding: 16px; margin-bottom: 16px; }
-    .label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .08em; }
-    button, select, input[type="text"] {
-      border: 1px solid var(--border); background: var(--panel2); color: var(--text);
-      border-radius: 10px; font-size: 14px; padding: 9px 12px;
-    }
-    button { cursor: pointer; }
-    button:hover { border-color: var(--accent); }
-    .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .filters input[type="text"] { flex: 1 1 200px; }
-    .summary { font-size: 13px; color: var(--muted); margin-top: 10px; }
-
-    .wlist { display: flex; flex-direction: column; gap: 6px; }
-    .wrow {
-      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-      border: 1px solid var(--border); border-left: 4px solid var(--chip, var(--border));
-      border-radius: 12px; background: rgba(255,255,255,.025); padding: 8px 12px;
-    }
-    .wrow.everyday { border-style: solid; border-left-style: solid; opacity: .96; }
-    .w-main { flex: 1 1 260px; min-width: 200px; }
-    .w-gr { font-size: 17px; font-weight: 700; }
-    .w-gr .art { color: var(--muted); font-weight: 500; font-size: 13px; }
-    .w-gr .custom-tag { font-size: 10px; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 1px 6px; margin-left: 8px; vertical-align: middle; letter-spacing: .05em; }
-    .w-en { font-size: 13px; color: var(--muted); }
-    .w-meta { font-size: 11px; color: var(--muted); min-width: 90px; }
-    .w-rate { display: flex; gap: 4px; }
-    .w-rate button { width: 28px; height: 28px; padding: 0; font-size: 13px; border-radius: 8px; opacity: .55; }
-    .w-rate button:hover { opacity: 1; }
-    .w-rate button.active { opacity: 1; outline: 2px solid rgba(255,255,255,.22); }
-    .w-rate button.lvl0.active { border-color: var(--bad); color: var(--bad); }
-    .w-rate button.lvl1.active, .w-rate button.lvl2.active { border-color: var(--accent); color: var(--accent); }
-    .w-rate button.lvl3.active, .w-rate button.lvl4.active { border-color: var(--warn); color: var(--warn); }
-    .w-rate button.lvl5.active { border-color: var(--good); color: var(--good); }
-    .w-del { color: var(--bad); border-color: rgba(255,143,143,.4); font-size: 12px; padding: 6px 10px; }
-    .show-more { margin: 14px auto; display: block; }
-
-    .add-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-    .add-grid .full { grid-column: 1 / -1; }
-    .add-actions { margin-top: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-    .add-msg { font-size: 13px; color: var(--good); }
-    .add-msg.err { color: var(--bad); }
-    .foot { color: var(--muted); font-size: 13px; margin-top: 8px; }
-
-    /* word detail modal (shared with vocab page) */
-    #wordModal { position: fixed; inset: 0; z-index: 50; }
-    .modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.62); }
-    .modal-panel {
-      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      width: min(560px, calc(100vw - 32px)); max-height: 84vh; overflow-y: auto;
-      background: var(--panel); border: 1px solid var(--border); border-radius: 20px;
-      box-shadow: var(--shadow); padding: 22px;
-    }
-    .modal-close { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; padding: 0; border-radius: 10px; font-size: 18px; line-height: 1; }
-    .wd-head { border-left: 4px solid var(--chip); padding-left: 14px; margin-bottom: 12px; }
-    .wd-gr { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
-    .wd-gr .art { font-size: 18px; color: var(--muted); font-weight: 500; }
-    .wd-en { font-size: 16px; margin-top: 2px; }
-    .wd-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .wd-note { font-size: 14px; color: var(--text); background: rgba(255,255,255,.04); border: 1px dashed var(--border); border-radius: 12px; padding: 10px 12px; }
-    .wd-section { margin-top: 16px; }
-    .wd-title { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 8px; }
-    .wd-grid { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; font-size: 15px; }
-    .wd-grid-3 { grid-template-columns: auto 1fr 1fr; }
-    .wd-k { color: var(--muted); }
-    .wd-v.muted { color: var(--muted); }
-    .wd-approx { font-size: 12px; color: var(--muted); margin: 8px 0 0; font-style: italic; }
-    .wd-link { margin-top: 14px; font-size: 14px; }
-    .wd-link a { color: var(--accent); }
-    .wd-drill { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
-    .wd-drill strong { color: var(--text); }
-    .wd-custom { font-size: 11px; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 1px 8px; vertical-align: middle; }
-    .wd-rel { display: flex; flex-wrap: wrap; gap: 8px; }
-    .wd-rel-chip { border-radius: 999px; font-size: 14px; padding: 7px 12px; }
-    .wd-rel-en { color: var(--muted); font-size: 12px; }
-    .wd-track { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 2px; }
-    .wd-track-stats { font-size: 12px; color: var(--muted); }
-    .wd-rate-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .wd-rate-label { font-size: 13px; color: var(--muted); margin-right: 4px; }
-    .wd-rate { width: 36px; height: 36px; padding: 0; border-radius: 10px; font-size: 15px; font-weight: 600; opacity: .65; }
-    .wd-rate:hover { opacity: 1; }
-    .wd-rate.active { opacity: 1; outline: 2px solid rgba(255,255,255,.25); }
-    .wd-rate.lvl0.active { border-color: var(--bad); color: var(--bad); }
-    .wd-rate.lvl1.active, .wd-rate.lvl2.active { border-color: var(--accent); color: var(--accent); }
-    .wd-rate.lvl3.active, .wd-rate.lvl4.active { border-color: var(--warn); color: var(--warn); }
-    .wd-rate.lvl5.active { border-color: var(--good); color: var(--good); }
-    .w-main { cursor: pointer; }
-    .w-main:hover .w-gr { color: var(--accent); }
-    details.add-panel summary { cursor: pointer; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; list-style: none; user-select: none; }
-    details.add-panel summary::-webkit-details-marker { display: none; }
-    details.add-panel summary::before { content: '▸ '; }
-    details.add-panel[open] summary::before { content: '▾ '; }
-    details.add-panel summary:hover { color: var(--text); }
-    .add-body { margin-top: 14px; }
-  </style>
 </head>
-<body>
-  <div class="wrap">
-    <div class="nav">
-      <a href="index.html">Home</a>
-      <a href="verbs.html">Verbs</a>
-      <a href="grammar.html">Grammar</a>
-      <a href="flashcards.html">Flashcards</a>
-      <a href="vocab.html">Writing</a>
-      <span class="here">Words</span>
-      <a href="builder.html">Builder</a>
-      <a href="micro.html">Micro</a>
-      <a href="stats.html">Stats</a>
-    </div>
-
-    <h1>Word List</h1>
+<body data-page="words">
+  <script src="greeksuite.stats.js"></script>
+  <script src="greeksuite.art.js"></script>
+  <script src="greeksuite.ui.js"></script>
+  <main class="wrap">
+    <script>UI.subnav()</script>
+    <h1>Word list</h1>
+    <p class="lede">Tap a word for its forms and relatives. Rate it 0 to 5 to decide how often you see it.</p>
 
     <div class="panel">
       <div class="filters">
-        <input type="text" id="search" placeholder="Search Greek or English… (accents optional)" />
-        <select id="regFilter">
+        <input type="text" id="search" aria-label="Search" placeholder="Search Greek or English… (accents optional)" />
+        <select id="regFilter" aria-label="Register">
           <option value="all">All registers</option>
           <option value="everyday">Everyday</option>
           <option value="expressive">Expressive</option>
         </select>
-        <select id="posFilter">
+        <select id="posFilter" aria-label="Type">
           <option value="all">All types</option>
           <option value="noun">Nouns</option>
           <option value="adj">Adjectives</option>
@@ -145,13 +35,13 @@
           <option value="conj">Conjunctions</option>
           <option value="phrase">Phrases</option>
         </select>
-        <select id="ratingFilter">
+        <select id="ratingFilter" aria-label="Rating">
           <option value="all">Any rating</option>
           <option value="unrated">Unrated (0)</option>
           <option value="learning">Learning (1–4)</option>
           <option value="mastered">Mastered (5)</option>
         </select>
-        <select id="sortBy">
+        <select id="sortBy" aria-label="Sort">
           <option value="alpha">A–Ω</option>
           <option value="rating">By rating</option>
           <option value="seen">Most drawn</option>
@@ -185,13 +75,13 @@
           <button id="addBtn">+ Add word</button>
           <span class="add-msg" id="addMsg"></span>
         </div>
-        <div class="foot">Custom words live in your browser with your progress (and ride along in gist backups). They appear in writing prompts immediately.</div>
+        <div class="foot">Your words are saved in this browser with the rest of your progress, and turn up in flashcards and writing prompts.</div>
       </div>
     </details>
 
     <div class="wlist" id="wlist"></div>
     <button class="show-more" id="showMore" style="display:none;">Show more</button>
-  </div>
+  </main>
 
   <div id="wordModal" style="display:none;"></div>
 
