@@ -299,7 +299,7 @@
         changed = true;
       }
     });
-    if (changed) { saveTrack(); renderTrackStats(); }
+    if (changed) { if (window.GSStats) GSStats.touchStreak(); saveTrack(); renderTrackStats(); }
   }
 
   /* ---------- actions ---------- */

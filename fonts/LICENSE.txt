@@ -1,0 +1,8 @@
+Commissioner  - Copyright 2019 The Commissioner Project Authors (https://github.com/kosbarts/Commissioner)
+Dela Gothic One - Copyright 2020 The Dela Gothic Project Authors (https://github.com/syakuzen/DelaGothic)
+Mansalva      - Copyright 2019 The Mansalva Project Authors (https://github.com/carolinashort/mansalva)
+
+Modified: in the Greek file of Dela Gothic One, lowercase chi was redrawn as a scaled descender form so it is not mistaken for the capital.
+
+All three are licensed under the SIL Open Font License, Version 1.1.
+https://openfontlicense.org

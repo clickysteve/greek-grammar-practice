@@ -2,69 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Greek — Vocabulary Flashcards</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Flashcards · Περίπτερο</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="suite.css">
-  <style>
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:Inter,system-ui,sans-serif; background:radial-gradient(circle at top,rgba(255,159,67,.08),transparent 28%),linear-gradient(180deg,#0f1114,#171a1f); color:var(--text); }
-    .wrap { max-width:640px; margin:0 auto; padding:24px; }
-    h1 { font-size:clamp(24px,4vw,34px); margin:0 0 16px; letter-spacing:-.03em; }
-    button { border:1px solid var(--border); background:var(--panel2); color:var(--text); border-radius:10px; font-size:14px; padding:10px 14px; cursor:pointer; }
-    button:hover { border-color:var(--accent); }
-    button:disabled { opacity:.4; cursor:default; }
-    .btn-primary { background:var(--accent); color:#1a1205; border-color:var(--accent); font-weight:700; }
-    .hero { text-align:center; border:1px solid var(--border); border-radius:24px; background:radial-gradient(circle at top,rgba(255,159,67,.10),transparent 50%),#12161b; padding:26px; margin-bottom:16px; }
-    .hero-num { font-size:60px; font-weight:800; line-height:1; }
-    .hero-label { color:var(--muted); text-transform:uppercase; letter-spacing:.12em; font-size:13px; margin:6px 0 16px; }
-    .row { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
-    .summary { text-align:center; color:var(--muted); font-size:14px; margin:10px 0; }
-    .toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:13px; color:var(--muted); margin-bottom:6px; }
-    .toolbar .active { outline:2px solid rgba(255,159,67,.45); color:var(--text); }
-    .toolbar button { font-size:12px; padding:7px 11px; }
-
-    .card { position:relative; border:1px solid var(--border); border-radius:24px; background:#12161b; padding:40px 24px; text-align:center; min-height:240px; display:flex; flex-direction:column; justify-content:center; }
-    .card-level { position:absolute; top:14px; right:14px; font-size:11px; font-weight:700; letter-spacing:.06em; color:var(--muted); border:1px solid var(--border); border-radius:999px; padding:3px 9px; background:var(--panel2); }
-    .card-art { font-size:15px; color:var(--muted); }
-    .card-ex { margin-top:14px; font-size:16px; }
-    .card-ex .ex-gr { color:var(--text); line-height:1.45; }
-    .card-ex .ex-en { color:var(--muted); font-size:13px; margin-top:3px; }
-    .card-forms { font-size:13px; color:var(--muted); margin-top:10px; }
-    .card-front { font-size:clamp(34px,7vw,56px); font-weight:800; letter-spacing:-.03em; }
-    .card-cloze { font-size:clamp(20px,4vw,28px); font-weight:600; line-height:1.55; }
-    .card-cloze .cloze-gap { border-bottom:2px solid var(--accent); padding:0 22px; color:var(--accent); letter-spacing:2px; }
-    .card-cloze .cloze-fill { color:var(--accent); border-bottom:2px solid var(--accent); }
-    .card-pos { font-size:13px; color:var(--muted); margin-top:8px; }
-    .card-back { margin-top:18px; padding-top:18px; border-top:1px dashed var(--border); }
-    .card-answer { font-size:clamp(22px,4vw,30px); font-weight:700; }
-    .card-note { font-size:13px; color:var(--muted); margin-top:8px; }
-    .sess-top { display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:13px; margin-bottom:14px; }
-    .grades { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:18px; }
-    .grade { padding:14px; font-weight:700; }
-    .grade.again { border-color:rgba(255,143,143,.5); color:var(--bad); }
-    .grade.good { border-color:rgba(142,226,142,.5); color:var(--good); }
-    .grade.easy { border-color:rgba(127,220,255,.5); color:#7fdcff; }
-    .card-rating { margin-top:14px; font-size:13px; color:var(--muted); }
-    .card-rating .stars { color:var(--accent); letter-spacing:2px; }
-    .grade .gk { display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; margin-right:7px; border-radius:5px; background:rgba(255,255,255,.10); font-size:11px; font-weight:700; vertical-align:middle; }
-    .kbd-hint { text-align:center; color:var(--muted); font-size:12px; margin-top:12px; }
-    kbd { display:inline-block; padding:1px 6px; border:1px solid var(--border); border-bottom-width:2px; border-radius:5px; background:var(--panel2); font-family:inherit; font-size:11px; color:var(--text); }
-    .done { text-align:center; padding:50px 20px; }
-    .done-tick { font-size:56px; color:var(--good); }
-    .foot { color:var(--muted); font-size:13px; margin-top:18px; text-align:center; }
-  </style>
 </head>
-<body>
-  <div class="wrap">
-    <div class="nav"><a href="index.html">Home</a><a href="verbs.html">Verbs</a><a href="grammar.html">Grammar</a><span class="here">Flashcards</span><a href="vocab.html">Writing</a><a href="words.html">Words</a><a href="builder.html">Builder</a><a href="micro.html">Micro</a><a href="stats.html">Stats</a></div>
-    <h1>Vocabulary Flashcards</h1>
+<body data-page="flashcards">
+  <script src="greeksuite.stats.js"></script>
+  <script src="greeksuite.art.js"></script>
+  <script src="greeksuite.ui.js"></script>
+  <main class="wrap slim">
+    <script>UI.subnav()</script>
+    <h1>Flashcards</h1>
+    <p class="lede">Your own pack of words. The ones you know well show up less and less.</p>
     <div id="root"></div>
-  </div>
+  </main>
 
   <script src="greekvocab.data.js"></script>
   <script src="greeksuite.srs.js"></script>
   <script src="greekvocab.srsbridge.js"></script>
-  <script src="greeksuite.stats.js"></script>
   <script src="greekvocab.backup.js"></script>
   <script>
   (function () {
@@ -159,7 +115,7 @@
       if (!window.GVSrsBridge) return '';
       var r = store[gr], rating = r ? GVSrsBridge.ratingFromStage(r.stage) : 0;
       var stars = '★★★★★'.slice(0, rating) + '☆☆☆☆☆'.slice(0, 5 - rating);
-      return '<div class="card-rating">word-list rating: <span class="stars">' + stars + '</span> ' + rating + '/5</div>';
+      return '<div class="card-rating"><span class="stars">' + stars + '</span> ' + rating + '/5</div>';
     }
 
     function render() { if (session) renderCard(); else renderDash(); }
@@ -169,16 +125,17 @@
       var learned = VOCAB.length - fresh, mastered = VOCAB.filter(function (w) { var r = store[w.gr]; return r && r.stage >= MASTER; }).length;
       var nCloze = clozePool().length;
       root.innerHTML =
-        '<div class="hero"><div class="hero-num">' + due + '</div><div class="hero-label">cards due</div>' +
-        '<div class="row"><button class="btn-primary" id="review"' + (due ? '' : ' disabled') + '>Review due</button>' +
-        '<button id="learn"' + (fresh ? '' : ' disabled') + '>Learn ' + Math.min(store.__settings.newPerSession, fresh) + ' new</button>' +
-        '<button id="cloze"' + (nCloze ? '' : ' disabled') + ' title="Fill the word into its example sentence">Cloze session</button></div></div>' +
-        '<div class="toolbar"><span>Direction:</span>' +
+        '<div class="panel fc-hero">' + (due ? '<div class="hero-num">' + due + '</div>' : ART.svg('gum', 130)) + '<div class="hero-label">' + (due ? 'ready to review' : 'Nothing to review. Meet a few new words?') + '</div>' +
+        '<div class="row">' + (due ? '<button class="btn-primary" id="review">Review ' + Math.min(due, 20) + '</button>' : '') +
+        '<button id="learn"' + (due ? '' : ' class="btn-primary"') + (fresh ? '' : ' disabled') + '>Learn ' + Math.min(store.__settings.newPerSession, fresh) + ' new</button>' +
+        '<button id="cloze"' + (nCloze ? '' : ' disabled') + ' title="Fill the word into its example sentence">Fill the gap</button></div></div>' +
+        '<div class="toolbar">' +
         '<button class="' + (dir === 'gr2en' ? 'active' : '') + '" data-dir="gr2en">Greek → English</button>' +
         '<button class="' + (dir === 'en2gr' ? 'active' : '') + '" data-dir="en2gr">English → Greek</button></div>' +
-        '<div class="summary">' + learned + ' in deck · ' + mastered + ' mastered · ' + fresh + ' not started · ' + VOCAB.length + ' total</div>' +
-        '<div class="foot">Grading is tied to your word-list rating (0-5): “Again” lowers it (and the card comes back later in the same session), “Good”/“Easy” raise it, and rating a word in the word list seeds it here. Cloze sessions blank the word out of its example sentence — grade yourself the same way. Keys in a session: <kbd>Space</kbd> reveal, <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> grade, <kbd>Esc</kbd> end.</div>';
-      var rv = document.getElementById('review'); if (rv) rv.addEventListener('click', function () { start(shuffle(dueList())); });
+        '<div class="summary">' + learned + ' in your pack, ' + mastered + ' mastered, ' + fresh + ' still to meet</div>' +
+        '<p class="foot" style="text-align:center">Again brings a card back in a moment. Good and Easy push it further away, and raise the word’s rating in the word list.</p>' +
+        '<p class="kbd-hint"><kbd>Space</kbd> reveal, <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> grade, <kbd>Esc</kbd> stop</p>';
+      var rv = document.getElementById('review'); if (rv) rv.addEventListener('click', function () { start(shuffle(dueList()).slice(0, 20)); });
       var ln = document.getElementById('learn'); if (ln) ln.addEventListener('click', function () { start(shuffle(newList()).slice(0, store.__settings.newPerSession)); });
       var cz = document.getElementById('cloze'); if (cz) cz.addEventListener('click', startCloze);
       root.querySelectorAll('[data-dir]').forEach(function (b) { b.addEventListener('click', function () { store.__settings.dir = b.getAttribute('data-dir'); save(); renderDash(); }); });
@@ -197,7 +154,7 @@
       start(due.concat(rest).slice(0, 10), { cloze: true });
     }
     function next() { var s = session; if (!s.queue.length) { finish(); return; } s.current = s.queue.shift(); s.shown = false; render(); }
-    function finish() { var n = session.done; session = null; root.innerHTML = '<div class="done"><div class="done-tick">✓</div><div style="font-size:24px;font-weight:700;margin-top:8px;">Session complete</div><div style="color:var(--muted);margin:8px 0 22px;">' + n + ' cards reviewed</div><button class="btn-primary" id="back">Back</button></div>'; document.getElementById('back').addEventListener('click', render); }
+    function finish() { var n = session.done; session = null; root.innerHTML = '<div class="card done">' + ART.svg('gum', 120) + '<h2 lang="el" style="font-size:32px;margin:12px 0 6px">Τέλος!</h2><p>' + n + (n === 1 ? ' card' : ' cards') + ' done.</p><button class="btn-primary" id="back">Back to the pack</button></div>'; UI.sound('win'); document.getElementById('back').addEventListener('click', render); }
 
     function renderCard() {
       var s = session, w = s.current, dir = store.__settings.dir;
@@ -208,7 +165,7 @@
       // never appear on the front): example sentence, noun plural/genitive.
       var extras = '';
       if (!c && w.ex && w.ex.gr) {
-        extras += '<div class="card-ex"><div class="ex-gr">' + esc(w.ex.gr) + '</div>' +
+        extras += '<div class="card-ex"><div class="ex-gr">' + esc(w.ex.gr) + ' ' + UI.say(w.ex.gr, true) + '</div>' +
           (w.ex.en ? '<div class="ex-en">' + esc(w.ex.en) + '</div>' : '') + '</div>';
       }
       if (w.pos === 'noun' && (w.pl || w.gen)) {
@@ -228,19 +185,19 @@
           (w.ex.en ? '<div class="ex-en" style="margin-top:12px;">' + esc(w.ex.en) + '</div>' : '');
       } else {
         faceHtml = '<div class="card-art">' + (dir === 'gr2en' ? 'What does this mean?' : 'How do you say this?') + '</div>' +
-          '<div class="card-front">' + esc(front) + '</div>' +
+          '<div class="card-front">' + esc(front) + ' ' + (dir === 'gr2en' ? UI.say(front) : '') + '</div>' +
           (dir === 'gr2en' ? '<div class="card-pos">' + esc(w.pos || '') + '</div>' : '');
       }
       var backHtml = c
-        ? '<div class="card-answer">' + esc((w.art ? w.art + ' ' : '') + w.gr) + '</div>' +
+        ? '<div class="card-answer">' + esc((w.art ? w.art + ' ' : '') + w.gr) + ' ' + UI.say(w.ex.gr) + '</div>' +
           '<div class="card-note">' + esc(w.en) + (w.note ? ' · ' + esc(w.note) : '') + '</div>' + extras + ratingLine(w.gr)
-        : '<div class="card-answer">' + esc(back) + '</div>' + (w.note ? '<div class="card-note">' + esc(w.note) + '</div>' : '') + extras + ratingLine(w.gr);
+        : '<div class="card-answer">' + esc(back) + ' ' + (dir === 'gr2en' ? '' : UI.say(back)) + '</div>' + (w.note ? '<div class="card-note">' + esc(w.note) + '</div>' : '') + extras + ratingLine(w.gr);
       var html = '<div class="sess-top"><button id="quit">✕ end</button><span>' + (s.done + 1) + ' / ' + (s.done + 1 + s.queue.length) + '</span></div>' +
-        '<div class="card">' + (w.level ? '<div class="card-level">' + esc(w.level) + '</div>' : '') +
+        '<div class="card flash">' + (w.level ? '<div class="card-level">' + esc(w.level) + '</div>' : '') +
         faceHtml +
         (s.shown ? '<div class="card-back">' + backHtml + '</div>' : '') +
         '</div>';
-      if (!s.shown) html += '<div class="row" style="margin-top:18px;"><button class="btn-primary" id="show" style="min-width:200px;">Show answer</button></div>' +
+      if (!s.shown) html += '<div class="row" style="margin-top:24px;justify-content:center"><button class="btn-primary" id="show" style="min-width:200px;">Show answer</button></div>' +
         '<div class="kbd-hint"><kbd>Space</kbd> reveal · <kbd>Esc</kbd> end</div>';
       else html += '<div class="grades">' +
         '<button class="grade again" data-g="again"><span class="gk">1</span>Again</button>' +
@@ -255,7 +212,7 @@
 
     function grade(g) {
       var s = session, w = s.current;
-      schedule(w.gr, g);
+      schedule(w.gr, g); UI.sound(g === 'again' ? 'bad' : 'good');
       if (g === 'again') {
         // Failed cards come back a few cards later in the SAME session instead
         // of vanishing until their retry time.

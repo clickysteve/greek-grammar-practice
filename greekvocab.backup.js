@@ -5,7 +5,8 @@
  *   - gvm_vocab_srs     (flashcard SRS schedule)
  *   - gvm_grammar       (grammar SRS progress + settings)
  *   - gvm_ratings / gvm_history / gvm_schedule  (verb practice)
- *   - gvm_streak        (daily streak)
+ *   - gvm_streak / gvm_days      (daily streak + answers per day)
+ *   - gvm_stickers / gvm_stories / gvm_today / gvm_draft  (stickers, scenes, session settings, writing draft)
  *
  * Reuses the existing token/gist stored in 'gvm_vocab_gh', so anyone already set up
  * keeps working. The combined backup file is 'greek-suite-progress.json'; on restore
@@ -25,7 +26,7 @@ window.GVBackup = (function () {
   var GH_KEY = 'gvm_vocab_gh';
   var FILE = 'greek-suite-progress.json';
   var LEGACY_FILE = 'greek-vocab-progress.json';
-  var KEYS = ['gvm_vocab_track', 'gvm_vocab_simple', 'gvm_grammar', 'gvm_ratings', 'gvm_history', 'gvm_schedule', 'gvm_vocab_srs', 'gvm_streak'];
+  var KEYS = ['gvm_vocab_track', 'gvm_vocab_simple', 'gvm_grammar', 'gvm_ratings', 'gvm_history', 'gvm_schedule', 'gvm_vocab_srs', 'gvm_streak', 'gvm_days', 'gvm_stickers', 'gvm_stories', 'gvm_today', 'gvm_draft', 'gvm_micro'];
 
   var gh = { token: '', gistId: '', lastBackup: 0 };
   try {
@@ -181,17 +182,12 @@ window.GVBackup = (function () {
   function ensureStyles() {
     if (document.getElementById('gvb-styles')) return;
     var css = '#gvBackupModal{position:fixed;inset:0;z-index:60;display:none}' +
-      '.gvb-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.62)}' +
-      '.gvb-panel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(540px,calc(100vw - 32px));max-height:86vh;overflow-y:auto;background:var(--panel,#1b1f24);border:1px solid var(--border,#36404a);border-radius:20px;box-shadow:0 12px 34px rgba(0,0,0,.4);padding:22px;color:var(--text,#eef2f7)}' +
-      '.gvb-close{position:absolute;top:12px;right:12px;width:34px;height:34px;padding:0;border-radius:10px;font-size:18px;border:1px solid var(--border,#36404a);background:var(--panel2,#232a31);color:var(--text,#eef2f7);cursor:pointer}' +
-      '.gvb-title{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted,#aab4c0);margin-bottom:10px}' +
-      '.gvb-help{font-size:13px;color:var(--muted,#aab4c0);line-height:1.5;margin:0 0 12px}' +
-      '.gvb-help strong{color:var(--text,#eef2f7)}.gvb-help code{background:rgba(255,255,255,.06);padding:1px 5px;border-radius:5px}' +
-      '.gvb-input{width:100%;padding:10px 12px;border:1px solid var(--border,#36404a);background:#101419;color:var(--text,#eef2f7);border-radius:10px;font-size:14px}' +
-      '.gvb-status{font-size:13px;color:var(--muted,#aab4c0);margin:10px 0}.gvb-status a{color:var(--accent,#ff9f43)}.gvb-msg{margin-top:6px;color:var(--text,#eef2f7)}' +
-      '.gvb-btns{display:flex;flex-wrap:wrap;gap:8px}' +
-      '.gvb-btns button{font-size:13px;padding:9px 12px;border:1px solid var(--border,#36404a);background:var(--panel2,#232a31);color:var(--text,#eef2f7);border-radius:10px;cursor:pointer}' +
-      '.gvb-btns button:disabled{opacity:.4;cursor:default}';
+      '.gvb-backdrop{position:absolute;inset:0;background:rgba(15,8,50,.62)}' +
+      '.gvb-panel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 24px));max-height:88vh;overflow-y:auto;background:var(--panel);border-radius:24px;box-shadow:var(--shadow);padding:26px}' +
+      '.gvb-close{position:absolute;top:14px;right:14px;width:44px;height:44px;padding:0;font-size:22px}' +
+      '.gvb-title{font:400 22px/1.2 var(--display);margin:0 50px 12px 0}' +
+      '.gvb-help{font-size:16px;margin:0 0 12px}.gvb-status{margin:12px 0;font-size:16px}.gvb-msg{margin-top:6px;font-weight:700}' +
+      '.gvb-btns{display:flex;flex-wrap:wrap;gap:10px}';
     var st = document.createElement('style'); st.id = 'gvb-styles'; st.textContent = css; document.head.appendChild(st);
   }
 

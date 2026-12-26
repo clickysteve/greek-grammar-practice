@@ -159,7 +159,7 @@
   }
 
   function footerHtml() {
-    return '<div class="g-footer"><details class="g-footer-menu"><summary>⚙ Data &amp; backup</summary>' +
+    return '<div class="g-footer"><details class="g-footer-menu"><summary>Data and backup</summary>' +
       '<div class="g-footer-row">' +
         '<button id="gCloud">☁ Cloud backup</button>' +
         '<button id="gExport">Export file</button>' +
@@ -173,10 +173,12 @@
     if (state.view === 'lesson') { renderLessonView(); return; }
     var tabs = '<div class="g-tabs">' +
       '<button class="g-tab' + (state.view === 'lessons' ? ' active' : '') + '" data-view="lessons">Lessons</button>' +
-      '<button class="g-tab' + (state.view === 'reviews' ? ' active' : '') + '" data-view="reviews">Reviews (SRS) ' +
+      '<button class="g-tab' + (state.view === 'reviews' ? ' active' : '') + '" data-view="reviews">Reviews ' +
         (dueIds().length ? '<span class="g-tab-due">' + dueIds().length + '</span>' : '') + '</button>' +
       '</div>';
-    root.innerHTML = tabs + toolbarHtml() + (state.view === 'lessons' ? lessonsHtml() : reviewsHtml()) + footerHtml();
+    var setup = '<details class="g-setup" id="gSetup"' + (state.setupOpen ? ' open' : '') + '><summary>Question settings</summary>' + toolbarHtml() + '</details>';
+    root.innerHTML = '<h1>Grammar</h1>' + tabs + (state.view === 'lessons' ? lessonsHtml() : reviewsHtml()) + setup + footerHtml();
+    el('gSetup').addEventListener('toggle', function () { state.setupOpen = this.open; });
     wireToolbar(); wireFooter();
     root.querySelectorAll('.g-tab').forEach(function (b) {
       b.addEventListener('click', function () { state.view = b.getAttribute('data-view'); render(); });
@@ -215,57 +217,36 @@
 
   /* ---------- Lessons view ---------- */
   function readPoints() { return GRAMMAR.filter(function (p) { return lessonRead(p.id); }); }
+  // What to do next: the first unread lesson at (or after) the level you are on.
+  function nextLesson() {
+    var last = -1, all = []; // the data file is not in level order
+    LEVELS.forEach(function (lv) { all = all.concat(GRAMMAR.filter(function (p) { return p.level === lv.key; })); });
+    all.forEach(function (p, i) { if (lessonRead(p.id)) last = i; });
+    var order = all.slice(last + 1).concat(all.slice(0, last + 1));
+    return order.filter(function (p) { return !lessonRead(p.id); })[0] || null;
+  }
   function lessonsHtml() {
-    var html = '<div class="g-summary">Read a lesson, then practise it. Add points you want to retain to your SRS reviews.</div>';
-    var rp = readPoints();
-    if (rp.length) {
-      html += '<button class="g-megamix" id="gMegamix">🎲 Megamix — practise all ' + rp.length + ' started lesson' + (rp.length === 1 ? '' : 's') + '</button>';
-    }
-    LEVELS.forEach(function (lv) {
-      var pts = GRAMMAR.filter(function (p) { return p.level === lv.key; });
-      if (!pts.length) return;
-      var lr = pts.filter(function (p) { return lessonRead(p.id); }).length;
-      var insrs = pts.filter(function (p) { return inSrs(p.id); }).length;
-      var lm = pts.filter(function (p) { return isMastered(p.id); }).length;
-      var ps = 0, pc = 0;
-      pts.forEach(function (p) { var pr = store.__practice[p.id]; if (pr) { ps += pr.seen; pc += pr.correct; } });
-      var lvAcc = ps ? ' · ' + Math.round(100 * pc / ps) + '% acc' : '';
-      var collapsed = !!store.__open[lv.key + '_collapsed'];
-      html += '<div class="g-level' + (collapsed ? ' collapsed' : '') + '">' +
-        '<div class="g-level-head" data-toggle="' + lv.key + '">' +
-        '<span class="g-level-title"><span class="g-caret">' + (collapsed ? '▸' : '▾') + '</span> ' + escapeHtml(lv.label) + '</span>' +
-        '<span class="g-level-prog">' + lr + '/' + pts.length + ' lessons · ' + insrs + ' in SRS · ' + lm + ' mastered' + lvAcc + ' ' +
-        '<button class="g-practice" data-level="' + lv.key + '">Practice level</button></span></div>' +
-        (function () {
-          // One cell per lesson, coloured by practice accuracy (mastered counts as good).
-          var cells = pts.map(function (p) {
-            var a = practiceAcc(p.id), cls, lab;
-            if (a != null) { cls = a >= 80 ? 'good' : a >= 60 ? 'warn' : 'bad'; lab = a + '% accuracy'; }
-            else if (isMastered(p.id)) { cls = 'good'; lab = 'mastered'; }
-            else if (lessonRead(p.id)) { cls = 'read'; lab = 'read, not practised yet'; }
-            else { cls = 'empty'; lab = 'not started'; }
-            return '<span class="g-lvcell ' + cls + '" data-cell="' + p.id + '" title="' + escapeHtml(p.title) + ' — ' + lab + ' · click to practise"></span>';
-          }).join('');
-          return '<div class="g-lvbar">' + cells + '</div>';
-        })() +
-        '<div class="g-points"' + (collapsed ? ' style="display:none;"' : '') + '>';
-      pts.forEach(function (p) {
-        var st = pointStatus(p.id);
-        var badge = st === 'learning' ? whenLabel(p.id) : (STATUS_BADGE[st] || st);
-        var acc = practiceAcc(p.id);
-        var accCls = acc == null ? '' : (acc >= 80 ? 'good' : acc >= 60 ? 'warn' : 'bad');
-        var accChip = acc != null ? '<span class="g-acc ' + accCls + '" title="practice accuracy">' + acc + '%</span>' : '';
-        var sideCls = acc != null ? ' acc-' + accCls : ''; // left border reflects accuracy when practised
-        var practiceBtn = lessonRead(p.id) ? '<button class="g-point-go" data-practice="' + p.id + '" title="practice without opening the lesson">▶ Practice</button>' : '';
-        html += '<div class="g-point st-' + st + sideCls + '" data-point="' + p.id + '">' +
-          '<div class="g-point-main"><div class="g-point-title">' + escapeHtml(p.title) + '</div>' +
-          '<div class="g-point-short">' + escapeHtml(p.short) + '</div></div>' +
-          practiceBtn + accChip +
-          '<span class="g-badge st-' + st + '">' + badge + '</span></div>';
-      });
-      html += '</div></div>';
+    var html = '', nx = nextLesson(), rp = readPoints();
+    if (nx) html += '<div class="g-next"><div><span>' + (rp.length ? 'Up next' : 'Start here') + ' (' + nx.level + ')</span><h2>' + escapeHtml(nx.title.replace(/ — /g, ', ')) + '</h2><p>' + escapeHtml(nx.short.replace(/ — /g, ', ')) + '</p></div><button id="gNextLesson">Open the lesson</button></div>';
+    var cur = store.__settings.level || (nx && nx.level) || LEVELS[0].key;
+    html += '<div class="g-levels">' + LEVELS.map(function (lv) {
+      var pts = GRAMMAR.filter(function (p) { return p.level === lv.key; }), lr = pts.filter(function (p) { return lessonRead(p.id); }).length;
+      return '<button class="g-lv' + (lv.key === cur ? ' active' : '') + '" data-lv="' + lv.key + '">' + lv.key + '<small>' + lr + ' of ' + pts.length + '</small></button>';
+    }).join('') + '</div>';
+    var lv = LEVELS.filter(function (l) { return l.key === cur; })[0] || LEVELS[0];
+    var pts = GRAMMAR.filter(function (p) { return p.level === lv.key; }), ps = 0, pc = 0;
+    pts.forEach(function (p) { var pr = store.__practice[p.id]; if (pr) { ps += pr.seen; pc += pr.correct; } });
+    html += '<div class="g-level-head"><h2>' + escapeHtml(lv.label.replace(' — ', ', ')) + '</h2>' + (ps ? '<span class="g-level-prog">' + Math.round(100 * pc / ps) + '% right so far</span>' : '') +
+      '<button class="g-practice" data-level="' + lv.key + '">Practise this level</button>' +
+      (rp.length > 1 ? '<button id="gMegamix">Mix my ' + rp.length + ' lessons</button>' : '') + '</div><div class="g-points">';
+    pts.forEach(function (p) {
+      var st = pointStatus(p.id), acc = practiceAcc(p.id);
+      var badge = st === 'learning' ? 'review ' + whenLabel(p.id) : { lesson: 'read', due: 'review now', mastered: 'mastered' }[st];
+      html += '<div class="g-point st-' + st + '" data-point="' + p.id + '" tabindex="0" role="link">' +
+        '<div class="g-point-main"><div class="g-point-title">' + escapeHtml(p.title.replace(/ — /g, ', ')) + '</div><div class="g-point-short">' + escapeHtml(p.short.replace(/ — /g, ', ')) + '</div></div>' +
+        (lessonRead(p.id) ? '<div class="g-badges">' + (badge ? '<span class="g-badge st-' + st + '">' + badge + '</span>' : '') + (acc != null ? '<span class="g-acc ' + (acc >= 80 ? 'good' : acc >= 60 ? 'warn' : 'bad') + '">' + acc + '%</span>' : '') + '</div><button class="g-point-go" data-practice="' + p.id + '">Practise</button>' : '') + '</div>';
     });
-    return html;
+    return html + '</div>';
   }
   function wireLessons() {
     var mm = el('gMegamix');
@@ -274,13 +255,8 @@
       readPoints().forEach(function (p) { p.items.forEach(function (it) { qs.push({ pointId: p.id, item: it }); }); });
       startPractice(qs);
     });
-    root.querySelectorAll('.g-level-head').forEach(function (h) {
-      h.addEventListener('click', function (e) {
-        if (e.target.closest('.g-practice')) return;
-        var k = h.getAttribute('data-toggle');
-        store.__open[k + '_collapsed'] = !store.__open[k + '_collapsed']; save(); render();
-      });
-    });
+    if (el('gNextLesson')) el('gNextLesson').addEventListener('click', function () { openPoint(nextLesson()); });
+    root.querySelectorAll('[data-lv]').forEach(function (b) { b.addEventListener('click', function () { store.__settings.level = b.getAttribute('data-lv'); save(); render(); }); });
     root.querySelectorAll('.g-practice').forEach(function (b) {
       b.addEventListener('click', function (e) { e.stopPropagation(); startPractice(levelQuestions(b.getAttribute('data-level'))); });
     });
@@ -289,13 +265,7 @@
     });
     root.querySelectorAll('.g-point').forEach(function (d) {
       d.addEventListener('click', function () { openPoint(byId[d.getAttribute('data-point')]); });
-    });
-    root.querySelectorAll('.g-lvcell[data-cell]').forEach(function (c) {
-      c.addEventListener('click', function (e) {
-        e.stopPropagation();
-        var p = byId[c.getAttribute('data-cell')];
-        if (lessonRead(p.id)) startPractice(pointQuestions(p)); else openPoint(p);
-      });
+      d.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target === d) openPoint(byId[d.getAttribute('data-point')]); });
     });
   }
 
@@ -339,7 +309,7 @@
       var cls = r.stage >= MASTER ? 'mastered' : (od && now - r.due >= 3600000 ? 'overdue' : (r.due <= now ? 'due' : 'soon'));
       html += '<div class="g-srsrow ' + cls + '" data-point="' + id + '">' +
         '<div class="g-srsrow-main"><div class="g-srsrow-title">' + escapeHtml(p.title) + '</div>' +
-        '<div class="g-srsrow-sub">' + escapeHtml(p.level) + ' · stage ' + r.stage + '/' + MASTER + '</div></div>' +
+        '<div class="g-srsrow-sub">' + escapeHtml(p.level) + ' · step ' + r.stage + ' of ' + MASTER + '</div></div>' +
         '<span class="g-srsrow-when">' + whenLabel(id) + '</span>' +
         '<button class="g-srsrow-x" data-remove="' + id + '" title="remove from reviews">✕</button></div>';
     });
@@ -364,17 +334,17 @@
 
   /* ---------- lesson content (shared by full view + in-session reference) ---------- */
   function lessonHeaderHtml(p) {
-    return '<div class="g-md-kicker">LESSON · ' + escapeHtml(p.level) + '</div>' +
-      '<h1 class="g-lesson-title">' + escapeHtml(p.title) + '</h1>' +
-      '<p class="g-lesson-intro">' + escapeHtml(p.short) + '</p>';
+    return '<div class="g-md-kicker">' + escapeHtml(p.level) + ' lesson' + '</div>' +
+      '<h1 class="g-lesson-title">' + escapeHtml(p.title.replace(/ — /g, ', ')) + '</h1>' +
+      '<p class="g-lesson-intro">' + escapeHtml(p.short.replace(/ — /g, ', ')) + '</p>';
   }
   function lessonDetailHtml(p) {
     var ex = (p.examples || []).map(function (e) {
-      return '<div class="g-ex"><span class="g-ex-gr">' + escapeHtml(e.gr) + '</span><span class="g-ex-en">' + escapeHtml(e.en) + '</span></div>';
+      return '<div class="g-ex"><span class="g-ex-gr">' + escapeHtml(e.gr) + '</span><span class="g-ex-en">' + escapeHtml(e.en) + '</span>' + (window.UI ? UI.say(e.gr, true) : '') + '</div>';
     }).join('');
     return '<div class="g-md-body">' + p.explanation + '</div>' +
       (ex ? '<div class="g-md-ex"><div class="g-md-exh">Examples</div>' + ex + '</div>' : '') +
-      (p.more ? '<div class="g-md-more"><div class="g-md-exh">Notes &amp; common mistakes</div>' + p.more + '</div>' : '');
+      (p.more ? '<div class="g-md-more"><div class="g-md-exh">Notes and common mistakes</div>' + p.more + '</div>' : '');
   }
   function lessonBodyHtml(p) { return lessonHeaderHtml(p) + lessonDetailHtml(p); } // for the in-session "Why?" popup
 
@@ -389,22 +359,22 @@
     var srs = inSrs(p.id);
     var lenTxt = store.__settings.sessionLength === 0 ? 'free run' : store.__settings.sessionLength + ' questions';
     root.innerHTML =
-      '<button class="g-back" id="gBack">← Back to lessons</button>' +
+      '<button class="g-back" id="gBack">All lessons</button>' +
       '<div class="g-lesson">' + lessonHeaderHtml(p) +
       '<div class="g-lesson-cta">' +
         '<div class="g-cta-box"><div class="g-cta-h">Practice</div>' +
           '<p class="g-cta-p">Drill sentences for this point (' + lenTxt + '). Doesn’t affect your review schedule.</p>' +
-          '<button class="btn-primary" id="gPractice">▶ Start practice</button></div>' +
+          '<button class="btn-primary" id="gPractice">Start practice</button></div>' +
         '<div class="g-cta-box"><div class="g-cta-h">Spaced review</div>' +
           (srs
-            ? '<p class="g-cta-p">In your SRS reviews — next ' + whenLabel(p.id) + '.</p><button id="gAddReviews" disabled>In reviews ✓</button>'
-            : '<p class="g-cta-p">Add this point to spaced repetition so it comes back for review over time.</p><button id="gAddReviews">+ Add to reviews</button>') +
+            ? '<p class="g-cta-p">Coming back for review ' + whenLabel(p.id) + '.</p><button id="gAddReviews" disabled>In your reviews</button>'
+            : '<p class="g-cta-p">Have it come back at growing intervals, so it stays with you.</p><button id="gAddReviews">Add to reviews</button>') +
         '</div>' +
       '</div>' +
       '<div class="g-md-divider"></div>' +
       lessonDetailHtml(p) + '</div>';
     if (window.scrollTo) window.scrollTo(0, 0); // open lessons at the top, not mid-page
-    el('gBack').addEventListener('click', function () { state.view = state.lessonBack || 'lessons'; state.lessonPoint = null; render(); });
+    el('gBack').addEventListener('click', function () { state.view = state.lessonBack || 'lessons'; state.lessonPoint = null; if (location.hash) history.replaceState(null, '', location.pathname); render(); });
     el('gPractice').addEventListener('click', function () { startPractice(pointQuestions(p)); });
     var add = el('gAddReviews');
     if (add && !srs) add.addEventListener('click', function () { addToSrs(p.id); render(); });
@@ -437,7 +407,7 @@
     }).join('');
     return '<details class="g-verbdrop"><summary>Conjugation of <strong>' + escapeHtml(v.present) + '</strong> (' + escapeHtml(v.english) + ')</summary>' +
       '<div class="vm-grid">' + cards + '</div>' +
-      '<a class="g-vlink" href="verbs.html">Drill this verb in the Verb Memoriser →</a></details>';
+      '<a class="g-vlink" href="verbs.html">Drill this verb</a></details>';
   }
 
   // Compact reference popup (used by "Why?" during a session).
@@ -500,6 +470,7 @@
     var correct = !forceWrong && answerCorrect(cur.item, given);
     try { if (window.GSStats && GSStats.touchStreak) GSStats.touchStreak(); } catch (e) {} // graded item = suite streak activity
     s.answered = true; s.lastCorrect = correct; s.done += 1;
+    if (window.UI) { UI.sound(correct ? 'good' : 'bad'); UI.speak(cur.item.text.replace(/\s*\([^)]+\)\s*$/, '').replace('{b}', cur.item.answer)); }
     if (correct) s.correctCount += 1;
     if (!cur.counted) {
       cur.counted = true;
@@ -531,7 +502,7 @@
     state.session = null;
     state.lessonPoint = null;
     state.view = (kind === 'review') ? 'reviews' : 'lessons'; // return to the list, not the single lesson
-    root.innerHTML = '<div class="g-done"><div class="g-done-tick">✓</div>' +
+    root.innerHTML = '<div class="g-done">' + (window.ART ? ART.svg('crossword', 120) : '') + '' +
       '<div class="g-done-title">' + (kind === 'review' ? (partial ? 'Review saved' : 'Review complete') : 'Practice complete') + '</div>' +
       '<div class="g-done-sub">' + qRight + ' / ' + qTotal + ' correct first try' +
         (partial ? ' · unfinished points stay due for review' : '') + '</div>' +
@@ -548,8 +519,9 @@
     if (pm) { cue = pm[1]; raw = raw.slice(0, pm.index); }
     var parts = raw.split('{b}');
     var pre = escapeHtml(parts[0] || ''), post = escapeHtml(parts[1] || '');
+    var pre0 = parts[0] || '', post0 = parts[1] || '';
     var verbLemma = cue ? (cue.match(/[α-ωάέήίόύώϊϋΐΰ]{2,}/i) || [''])[0] : '';
-    var cueHtml = cue ? '<div class="g-cue">→ ' + escapeHtml(cue) + '</div>' : '';
+    var cueHtml = cue ? '<div class="g-cue">' + escapeHtml(cue) + '</div>' : '';
     var verbHtml = verbLemma ? verbTableHtml(verbLemma) : '';
     var blankHtml;
     if (!s.answered) {
@@ -563,8 +535,8 @@
     var progress = s.free ? ('Q' + (answered + 1) + ' · free run') : (Math.min(answered + 1, s.target) + ' / ' + s.target);
 
     var html = '<div class="g-session">' +
-      '<div class="g-sess-top"><button id="gQuit" class="g-quit">✕ end &amp; save</button>' +
-      '<span class="g-kindtag">' + (s.kind === 'review' ? 'SRS review' : 'practice') + '</span>' +
+      '<div class="g-sess-top"><button id="gQuit" class="g-quit">Stop and save</button>' +
+      '<span class="g-kindtag">' + (s.kind === 'review' ? 'review' : 'practice') + '</span>' +
       '<span class="g-progress">' + progress + '</span></div>' +
       '<div class="g-prompt-point">' + escapeHtml(cur.point.title) + '</div>' +
       '<div class="g-sentence">' + pre + blankHtml + post + '</div>' +
@@ -582,8 +554,8 @@
       }
     } else {
       html += '<div class="g-feedback ' + (s.lastCorrect ? 'ok' : 'bad') + '">' +
-        (s.lastCorrect ? 'Correct' : 'Answer: ' + escapeHtml(item.answer) + ((item.accept && item.accept.length) ? ' (also: ' + item.accept.map(escapeHtml).join(', ') + ')' : '')) + '</div>' +
-        '<div class="g-after"><button class="g-explain" id="gExplain">Why?</button><button class="btn-primary" id="gNext">Next →</button></div>';
+        (window.UI ? UI.say(pre0 + item.answer + post0) + ' ' : '') + (s.lastCorrect ? '<span lang="el">Σωστά!</span>' : 'Answer: ' + escapeHtml(item.answer) + ((item.accept && item.accept.length) ? ' (also: ' + item.accept.map(escapeHtml).join(', ') + ')' : '')) + '</div>' +
+        '<div class="g-after"><button class="g-explain" id="gExplain">Why?</button><button class="btn-primary" id="gNext">Next</button></div>';
     }
     html += '</div>';
     root.innerHTML = html;
@@ -642,6 +614,8 @@
 
   /* ---------- init ---------- */
   root = el('grammarRoot');
-  render();
+  function fromHash() { var p = byId[location.hash.slice(1)]; if (p && !state.session) openPoint(p); else if (!root.innerHTML) render(); }
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
   if (window.GVBackup) GVBackup.init();
 })();
